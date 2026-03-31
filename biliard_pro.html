@@ -1,0 +1,2927 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Biliard Pro — RJ</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+
+  <!-- LOGIN FUNKSIYASI — Admin va Ishchi -->
+  <script>
+    let userRole = ''; // 'admin' yoki 'ishchi'
+    function loginKir() {
+      var inp = document.getElementById('loginParol');
+      var p = inp ? inp.value.trim() : '';
+      var adminParol = '', ishchiParol = '';
+      try {
+        var raw = localStorage.getItem('bp_v7') || localStorage.getItem('bp_v7b');
+        if (raw) {
+          var d = JSON.parse(raw);
+          if (d && d.soz) {
+            adminParol = d.soz.adminParol || '';
+            ishchiParol = d.soz.ishchiParol || '';
+          }
+        }
+      } catch (e) { }
+      adminParol = adminParol || '3039';
+      ishchiParol = ishchiParol || '1234';
+
+      if (p === adminParol) {
+        userRole = 'admin';
+        localStorage.setItem('bp_userRole', 'admin');
+        var ls = document.getElementById('loginScreen');
+        ls.style.display = 'none'; ls.style.pointerEvents = 'none';
+        document.getElementById('loginXato').style.display = 'none';
+        if (inp) inp.value = '';
+        if (typeof toast === 'function') toast('Admin sifatida kirdingiz 👑', 'green');
+        if (typeof initApp === 'function') initApp();
+      } else if (p === ishchiParol) {
+        userRole = 'ishchi';
+        localStorage.setItem('bp_userRole', 'ishchi');
+        var ls = document.getElementById('loginScreen');
+        ls.style.display = 'none'; ls.style.pointerEvents = 'none';
+        document.getElementById('loginXato').style.display = 'none';
+        if (inp) inp.value = '';
+        if (typeof toast === 'function') toast('Ishchi sifatida kirdingiz 👷', 'green');
+        if (typeof initApp === 'function') initApp();
+      } else {
+        document.getElementById('loginXato').style.display = 'flex';
+        if (inp) { inp.value = ''; setTimeout(function () { inp.focus(); }, 80); }
+        var btn = document.getElementById('loginBtn');
+        if (btn) { btn.style.background = '#8b1e1e'; setTimeout(function () { btn.style.background = ''; }, 600); }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg: #06090f;
+      --s: #0b1018;
+      --s2: #0f1620;
+      --s3: #131c28;
+      --b: #1a2535;
+      --b2: #1f2e40;
+      --acc: #c9a84c;
+      --acc2: #a8881e;
+      --acc-light: #e0bb6a;
+      --acc-glow: rgba(201, 168, 76, 0.15);
+      --green: #1a6b38;
+      --green-bright: #4ade80;
+      --red: #8b1e1e;
+      --red-bright: #f87171;
+      --blue: #153756;
+      --blue-bright: #60a5fa;
+      --purple: #5a1d8a;
+      --purple-bright: #c084fc;
+      --text: #ffffff;
+      --text2: #e2e8f0;
+      --t2: #6b7d94;
+      --t3: #2d3d52;
+    }
+
+    /* ===== KUNDUZGI REJIM =====
+   Interfeys TUNGI rejimday qoladi - faqat narxlar va badge ozgaradi
+==============================*/
+    /* kun-rejim badge topbarda korinadi, interfeysga ta'sir qilmaydi */
+
+    /* ===== REJIM TUGMASI ===== */
+    .rejim-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1.5px solid rgba(201, 168, 76, 0.5);
+      background: rgba(201, 168, 76, 0.12);
+      color: var(--acc);
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.18s;
+      -webkit-tap-highlight-color: transparent;
+      white-space: nowrap;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .rejim-btn:hover {
+      background: rgba(201, 168, 76, 0.2);
+    }
+
+    .rejim-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* Kunduzgi rejimda ham xuddi shunday ko'rinadi */
+    body.kun-rejim .rejim-btn {
+      border-color: rgba(74, 222, 128, 0.5);
+      background: rgba(74, 222, 128, 0.1);
+      color: #4ade80;
+    }
+
+    /* ===== SAQLASH TUGMASI (Hisobot) ===== */
+    .hisobot-save-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #1a6b38, #0d4020);
+      border: 1px solid rgba(74, 222, 128, 0.3);
+      color: #4ade80;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s;
+      width: 100%;
+      justify-content: center;
+      letter-spacing: 0.5px;
+      margin-top: 12px;
+      box-shadow: 0 4px 20px rgba(74, 222, 128, 0.1);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .hisobot-save-btn:active {
+      transform: scale(0.97);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      /* iOS safe area */
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    /* ===== TOPBAR ===== */
+    .topbar {
+      background: var(--s);
+      border-bottom: 1px solid var(--b);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      height: 60px;
+      position: sticky;
+      top: 0;
+      z-index: 300;
+    }
+
+    .logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-rj {
+      width: 38px;
+      height: 38px;
+      background: var(--acc);
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 18px;
+      color: #111;
+      flex-shrink: 0;
+    }
+
+    .logo-main {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 24px;
+      letter-spacing: 1px;
+      line-height: 1;
+      color: #fff;
+    }
+
+    .logo-main span {
+      color: var(--acc);
+    }
+
+    .logo-sub {
+      font-size: 10px;
+      color: var(--t2);
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .topbar-time {
+      text-align: right;
+    }
+
+    #tdate {
+      font-size: 11px;
+      color: var(--t2);
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+
+    #ttime {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 21px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 2px;
+      line-height: 1.2;
+    }
+
+    /* ===== NAV ===== */
+    .nav {
+      display: flex;
+      background: var(--s);
+      border-bottom: 1px solid var(--b);
+      padding: 0 12px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-btn {
+      padding: 0 16px;
+      height: 46px;
+      border: none;
+      background: none;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--t2);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: all 0.2s;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .nav-btn:hover {
+      color: #fff;
+    }
+
+    .nav-btn.active {
+      color: var(--acc);
+      border-bottom-color: var(--acc);
+    }
+
+    /* ===== MAIN ===== */
+    .main {
+      padding: 16px 14px;
+      max-width: 1400px;
+      margin: 0 auto;
+      /* Telefon brauzer pastki paneli uchun joy — asosiy tuzatish */
+      padding-bottom: calc(80px + env(safe-area-inset-bottom));
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+      letter-spacing: 0.3px;
+      color: #fff;
+    }
+
+    .btn-acc {
+      background: var(--acc);
+      color: #111 !important;
+    }
+
+    .btn-acc:active {
+      background: var(--acc2);
+      transform: scale(0.97);
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .btn-green:active {
+      transform: scale(0.97);
+    }
+
+    .btn-red {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .btn-blue {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .btn-ghost {
+      background: rgba(201, 168, 76, 0.1);
+      color: var(--acc);
+      border: 1.5px solid rgba(201, 168, 76, 0.3);
+    }
+
+    .btn-ghost:active {
+      background: var(--acc);
+      color: #111;
+    }
+
+    .btn-ghost-red {
+      background: rgba(239, 68, 68, 0.08);
+      color: #f87171;
+      border: 1.5px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-ghost-red:active {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .btn-ghost-blue {
+      background: rgba(59, 130, 246, 0.08);
+      color: #60a5fa;
+      border: 1.5px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-ghost-blue:active {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .btn-purple {
+      background: rgba(90, 29, 138, 0.4);
+      color: #c084fc;
+      border: 1.5px solid rgba(192, 132, 252, 0.3);
+    }
+
+    .btn-sm {
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+
+    .btn-lg {
+      padding: 15px 24px;
+      font-size: 15px;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    /* ===== FORMS ===== */
+    .fg {
+      margin-bottom: 14px;
+    }
+
+    .fl {
+      display: block;
+      font-size: 11px;
+      color: var(--t2);
+      margin-bottom: 6px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .fi,
+    .fs {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--b);
+      border-radius: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 16px !important;
+      background: var(--s2);
+      color: #fff;
+      outline: none;
+      transition: border-color 0.2s;
+      font-weight: 600;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .fi::placeholder {
+      color: var(--t3);
+    }
+
+    .fi:focus,
+    .fs:focus {
+      border-color: var(--acc);
+      background: var(--s3);
+    }
+
+    .fr {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    /* ===== MODAL ===== */
+    .ov {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      z-index: 1000;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .ov.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--s);
+      border: 1px solid var(--b);
+      border-radius: 20px 20px 0 0;
+      padding: 22px 18px;
+      padding-bottom: calc(22px + env(safe-area-inset-bottom));
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      box-shadow: 0 -20px 80px rgba(0, 0, 0, 0.8);
+      animation: slideUp 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .modal.wide {
+      max-width: 620px;
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(100%);
+        opacity: 0
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1
+      }
+    }
+
+    .modal-handle {
+      width: 36px;
+      height: 4px;
+      background: var(--b2);
+      border-radius: 2px;
+      margin: -6px auto 16px;
+    }
+
+    .mt {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #fff;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .mc {
+      background: var(--s2);
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 14px;
+      cursor: pointer;
+      color: var(--t2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      flex-shrink: 0;
+    }
+
+    /* ===== CARDS ===== */
+    .card {
+      background: var(--s);
+      border: 1px solid var(--b);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .ct {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--acc);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* ===== STOL GRID ===== */
+    .sg {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    /* ===== STOL KARTA ===== */
+    .stol {
+      background: var(--s);
+      border: 1.5px solid var(--b);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stol::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--b2);
+      transition: background 0.2s;
+    }
+
+    .stol.band {
+      border-color: rgba(201, 168, 76, 0.45);
+      box-shadow: 0 2px 20px rgba(201, 168, 76, 0.08);
+    }
+
+    .stol.band::before {
+      background: var(--acc);
+    }
+
+    .stol.rezerv {
+      border-color: rgba(96, 165, 250, 0.35);
+    }
+
+    .stol.rezerv::before {
+      background: var(--blue-bright);
+    }
+
+    /* STOL HEADER */
+    .sh {
+      padding: 10px 12px 6px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+
+    .sh-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* RAQAM — OQ RANGDA */
+    .snum {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 52px;
+      font-weight: 400;
+      color: #ffffff;
+      line-height: 1;
+      min-width: 46px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .stol.band .snum {
+      color: #ffffff;
+    }
+
+    .stol.rezerv .snum {
+      color: #ffffff;
+    }
+
+    .sname {
+      font-size: 12px;
+      color: var(--text2);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 6px;
+    }
+
+    .sstat {
+      font-size: 10px;
+      padding: 4px 9px;
+      border-radius: 4px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      display: inline-block;
+    }
+
+    .ss-free {
+      background: var(--s3);
+      color: var(--t2);
+    }
+
+    .ss-band {
+      background: rgba(201, 168, 76, 0.15);
+      color: var(--acc-light);
+      border: 1px solid rgba(201, 168, 76, 0.3);
+    }
+
+    .ss-rez {
+      background: rgba(96, 165, 250, 0.12);
+      color: var(--blue-bright);
+      border: 1px solid rgba(96, 165, 250, 0.25);
+    }
+
+    .ss-kab {
+      background: rgba(192, 132, 252, 0.12);
+      color: var(--purple-bright);
+      border: 1px solid rgba(192, 132, 252, 0.2);
+    }
+
+    /* STOL BODY */
+    .sbody {
+      padding: 4px 12px 10px;
+      flex: 1;
+    }
+
+    .stimer-label {
+      font-size: 9px;
+      color: var(--t2);
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .stimer {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 40px;
+      font-weight: 400;
+      color: var(--green-bright);
+      letter-spacing: 3px;
+      line-height: 1;
+      min-height: 40px;
+    }
+
+    .ssum-label {
+      font-size: 9px;
+      color: var(--t2);
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-top: 6px;
+      margin-bottom: 1px;
+    }
+
+    .ssum {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 26px;
+      font-weight: 400;
+      color: #ffffff;
+      letter-spacing: 1px;
+      line-height: 1;
+    }
+
+    .sinfo {
+      font-size: 11px;
+      color: var(--t2);
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    .srez-bar {
+      background: rgba(96, 165, 250, 0.06);
+      border-top: 1px solid rgba(96, 165, 250, 0.18);
+      padding: 8px 16px;
+      font-size: 11px;
+      color: var(--blue-bright);
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+
+    /* PARTIYALAR SECTION */
+    .sc-section {
+      border-top: 1px solid var(--b);
+      padding: 12px 16px;
+    }
+
+    .sc-sect-title {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--t2);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 10px;
+    }
+
+    .sc-part-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sc-part-item {
+      background: var(--s2);
+      border-radius: 8px;
+      padding: 10px 12px;
+      border-left: 3px solid var(--green-bright);
+    }
+
+    .sc-part-item.tolanmadi {
+      border-left-color: var(--red-bright);
+    }
+
+    .sc-part-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .sc-part-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .sc-part-meta {
+      font-size: 11px;
+      color: var(--t2);
+      margin-top: 3px;
+    }
+
+    .sc-part-sum {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--acc-light);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .sc-part-mah {
+      margin-top: 7px;
+      padding-top: 7px;
+      border-top: 1px solid var(--b);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .sc-part-mah-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--t2);
+      gap: 8px;
+    }
+
+    /* MAHSULOTLAR SECTION */
+    .sc-mah-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sc-mah-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 0;
+      border-bottom: 1px solid var(--b);
+    }
+
+    .sc-mah-row:last-child {
+      border-bottom: none;
+    }
+
+    .sc-mah-name {
+      font-size: 13px;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .sc-mah-qty {
+      color: var(--t2);
+      font-weight: 500;
+    }
+
+    .sc-mah-sum {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--green-bright);
+    }
+
+    /* STOL FOOTER — TUGMALAR */
+    .sfoot {
+      padding: 8px 8px;
+      border-top: 1px solid var(--b);
+      display: flex;
+      gap: 6px;
+      background: var(--s2);
+      flex-wrap: nowrap;
+    }
+
+    .sfoot .btn {
+      flex: 1;
+      min-width: 0;
+      justify-content: center;
+      font-size: 11px;
+      padding: 10px 4px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      min-height: 40px;
+    }
+
+    /* 2. TUGMALAR: to'q qizil fon, oq harf, tiniq */
+    .btn-foot-part {
+      background: #1a3a6b;
+      color: #ffffff !important;
+      border: none;
+    }
+
+    .btn-foot-mah {
+      background: #7a5200;
+      color: #ffffff !important;
+      border: none;
+    }
+
+    .btn-foot-yop {
+      background: #8b1e1e;
+      color: #ffffff !important;
+      border: none;
+    }
+
+    /* ===== HISOBOT ===== */
+    .pr {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .pb {
+      padding: 8px 18px;
+      border: 1.5px solid var(--b);
+      border-radius: 8px;
+      background: none;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--t2);
+      transition: all 0.15s;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .pb.active {
+      background: var(--acc);
+      color: #111;
+      border-color: var(--acc);
+    }
+
+    .h-box {
+      background: var(--s);
+      border: 1px solid var(--b);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 10px;
+    }
+
+    .h-label {
+      font-size: 10px;
+      color: var(--t2);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .h-val {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 34px;
+      font-weight: 400;
+      color: var(--acc);
+      letter-spacing: 1px;
+    }
+
+    .stol-stat-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      background: var(--s2);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      border: 1px solid var(--b);
+    }
+
+    .ssi-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ssi-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 30px;
+      color: #fff;
+      min-width: 36px;
+      line-height: 1;
+    }
+
+    .ssi-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .ssi-type {
+      font-size: 11px;
+      color: var(--t2);
+      font-weight: 600;
+    }
+
+    .ssi-right {
+      text-align: right;
+    }
+
+    .ssi-sum {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--acc);
+    }
+
+    .ssi-sess {
+      font-size: 11px;
+      color: var(--t2);
+      font-weight: 600;
+    }
+
+    /* ===== TABLES ===== */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      background: var(--s2);
+      padding: 11px 12px;
+      text-align: left;
+      font-size: 10px;
+      text-transform: uppercase;
+      color: var(--t2);
+      font-weight: 700;
+      letter-spacing: 0.8px;
+    }
+
+    td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--b);
+      font-weight: 500;
+      color: var(--text2);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: var(--s3);
+    }
+
+    /* ===== BADGES ===== */
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .bg-green {
+      background: rgba(26, 107, 56, 0.25);
+      color: #4ade80;
+    }
+
+    .bg-red {
+      background: rgba(139, 30, 30, 0.25);
+      color: #f87171;
+    }
+
+    .bg-acc {
+      background: rgba(201, 168, 76, 0.15);
+      color: var(--acc-light);
+    }
+
+    /* ===== MISC ===== */
+    .divider {
+      height: 1px;
+      background: var(--b);
+      margin: 14px 0;
+    }
+
+    .flex-b {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mb12 {
+      margin-bottom: 12px;
+    }
+
+    /* ===== TOAST ===== */
+    .toast {
+      position: fixed;
+      top: 68px;
+      right: 14px;
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 9999;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+      animation: toastIn 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      pointer-events: none;
+    }
+
+    @keyframes toastIn {
+      from {
+        transform: translateX(120%);
+        opacity: 0
+      }
+
+      to {
+        transform: translateX(0);
+        opacity: 1
+      }
+    }
+
+    /* ===== QARZ ===== */
+    .qarz-item {
+      background: var(--s2);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 8px;
+      border-left: 3px solid var(--red-bright);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .qarz-info {
+      flex: 1;
+    }
+
+    .qarz-nomi {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 3px;
+    }
+
+    .qarz-tel {
+      font-size: 12px;
+      color: var(--t2);
+      font-weight: 600;
+    }
+
+    .qarz-summa {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--red-bright);
+      white-space: nowrap;
+    }
+
+    .qarz-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    /* ===== LOGIN ===== */
+    #loginScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* ===== BILYART FON SVG ===== */
+    .bilyart-fon {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media(max-width:640px) {
+      .sg {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .fr {
+        grid-template-columns: 1fr;
+      }
+
+      .main {
+        padding: 12px 10px;
+        padding-bottom: calc(90px + env(safe-area-inset-bottom));
+      }
+
+      .sh {
+        padding: 18px 16px 10px;
+      }
+
+      .snum {
+        font-size: 60px;
+        min-width: 52px;
+      }
+
+      .sname {
+        font-size: 13px;
+      }
+
+      .sbody {
+        padding: 10px 16px 14px;
+      }
+
+      .stimer {
+        font-size: 48px;
+        letter-spacing: 3px;
+      }
+
+      .ssum {
+        font-size: 30px;
+        letter-spacing: 2px;
+      }
+
+      .sfoot {
+        padding: 8px 8px;
+        gap: 7px;
+      }
+
+      .sfoot .btn {
+        min-height: 44px;
+        font-size: 12px;
+      }
+
+      .modal {
+        border-radius: 22px 22px 0 0;
+        padding: 22px 16px;
+        padding-bottom: calc(28px + env(safe-area-inset-bottom));
+      }
+
+      .btn-lg {
+        min-height: 54px;
+        font-size: 15px;
+      }
+
+      .nav-btn {
+        padding: 0 13px;
+        font-size: 11px;
+        height: 44px;
+      }
+
+      .topbar {
+        height: 56px;
+        padding: 0 14px;
+      }
+
+      .logo-main {
+        font-size: 20px;
+      }
+
+      #ttime {
+        font-size: 19px;
+      }
+    }
+
+    @media(min-width:641px) and (max-width:1024px) {
+      .sg {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media(min-width:1025px) {
+      .sg {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .ov {
+        align-items: center;
+        padding: 20px;
+      }
+
+      .modal {
+        border-radius: 20px;
+      }
+
+      @keyframes slideUp {
+        from {
+          transform: translateY(16px);
+          opacity: 0
+        }
+
+        to {
+          transform: translateY(0);
+          opacity: 1
+        }
+      }
+    }
+
+    @media(min-width:1300px) {
+      .sg {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ===== BILYART FON (LOGIN VA ASOSIY) ===== -->
+  <svg id="globalFon" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:0.04;"
+    viewBox="0 0 800 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <!-- Bilyart stol -->
+    <rect x="100" y="280" width="600" height="340" rx="28" fill="none" stroke="#c9a84c" stroke-width="8" />
+    <rect x="130" y="308" width="540" height="284" rx="14" fill="#0a3520" />
+    <!-- Burchak luzalar -->
+    <circle cx="100" cy="280" r="16" fill="#c9a84c" />
+    <circle cx="700" cy="280" r="16" fill="#c9a84c" />
+    <circle cx="100" cy="620" r="16" fill="#c9a84c" />
+    <circle cx="700" cy="620" r="16" fill="#c9a84c" />
+    <!-- O'rta luzalar -->
+    <circle cx="400" cy="280" r="11" fill="#c9a84c" />
+    <circle cx="400" cy="620" r="11" fill="#c9a84c" />
+    <!-- Markaziy -->
+    <circle cx="400" cy="450" r="6" fill="#c9a84c" opacity="0.5" />
+    <line x1="400" y1="308" x2="400" y2="592" stroke="#c9a84c" stroke-width="1" opacity="0.3" />
+    <!-- Sharlar -->
+    <circle cx="400" cy="420" r="16" fill="white" opacity="0.9" />
+    <circle cx="370" cy="395" r="15" fill="#e74c3c" />
+    <circle cx="430" cy="395" r="15" fill="#2471a3" />
+    <circle cx="340" cy="370" r="15" fill="#f39c12" />
+    <circle cx="400" cy="368" r="15" fill="#8b1e1e" />
+    <circle cx="460" cy="370" r="15" fill="#1d6b3a" />
+    <circle cx="310" cy="345" r="15" fill="#5a1d8a" />
+    <circle cx="370" cy="343" r="15" fill="#c0392b" />
+    <circle cx="430" cy="343" r="15" fill="#c9a84c" />
+    <circle cx="490" cy="345" r="15" fill="#1a3a5c" />
+    <!-- Tayo -->
+    <line x1="400" y1="420" x2="160" y2="700" stroke="#7a5c1a" stroke-width="7" stroke-linecap="round" opacity="0.7" />
+    <!-- Dekorativ -->
+    <circle cx="400" cy="130" r="65" fill="none" stroke="#c9a84c" stroke-width="2" opacity="0.4" />
+    <circle cx="400" cy="130" r="40" fill="none" stroke="#c9a84c" stroke-width="1" opacity="0.25" />
+    <text x="400" y="148" text-anchor="middle" font-size="50" opacity="0.7">🎱</text>
+    <text x="60" y="80" font-size="28" opacity="0.3">8</text>
+    <text x="718" y="80" font-size="28" opacity="0.3">8</text>
+    <text x="60" y="860" font-size="28" opacity="0.3">8</text>
+    <text x="718" y="860" font-size="28" opacity="0.3">8</text>
+  </svg>
+
+  <!-- ===== LOGIN SCREEN ===== -->
+  <div id="loginScreen" style="background:radial-gradient(ellipse at center,#0a1628 0%,#050a12 100%);">
+    <!-- qorong'ilik overlay -->
+    <div
+      style="position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(5,10,18,0.2) 0%,rgba(5,10,18,0.85) 70%);pointer-events:none;">
+    </div>
+
+    <div style="width:100%;max-width:340px;position:relative;z-index:1;">
+      <!-- Logo -->
+      <div style="text-align:center;margin-bottom:44px;">
+        <div style="display:inline-flex;align-items:center;justify-content:center;width:82px;height:82px;
+           background:linear-gradient(145deg,#0d1a2e,#060d18);
+           border-radius:20px;border:1.5px solid rgba(201,168,76,0.3);
+           box-shadow:0 10px 40px rgba(0,0,0,0.6),0 0 0 1px rgba(201,168,76,0.06);
+           margin-bottom:20px;">
+          <span style="font-size:44px;line-height:1;">🎱</span>
+        </div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:44px;letter-spacing:5px;color:#fff;line-height:1;">
+          BILIARD<span style="color:#c9a84c;">PRO</span>
+        </div>
+        <div
+          style="font-size:10px;color:rgba(201,168,76,0.45);margin-top:8px;letter-spacing:4px;text-transform:uppercase;font-weight:700;">
+          Boshqaruv Tizimi</div>
+      </div>
+
+      <!-- Parol -->
+      <div style="margin-bottom:12px;">
+        <div
+          style="font-size:10px;color:rgba(200,210,230,0.3);text-align:center;letter-spacing:3px;text-transform:uppercase;font-weight:700;margin-bottom:12px;">
+          PAROLNI KIRITING</div>
+        <input class="fi" id="loginParol" type="password" inputmode="numeric" autocomplete="current-password"
+          placeholder="• • • •" onkeydown="if(event.keyCode===13){loginKir();}" style="font-size:34px !important;text-align:center;letter-spacing:16px;padding:18px 14px;
+               background:rgba(8,14,26,0.9);border:1.5px solid rgba(201,168,76,0.18);
+               color:#fff;border-radius:14px;box-shadow:inset 0 2px 10px rgba(0,0,0,0.5);">
+      </div>
+
+      <button id="loginBtn" class="btn btn-full" onclick="loginKir()" style="height:58px;font-size:15px;letter-spacing:3px;border-radius:14px;
+             background:linear-gradient(135deg,#c9a84c 0%,#8a6510 100%);
+             color:#000;font-weight:900;
+             box-shadow:0 6px 28px rgba(201,168,76,0.22);">
+        KIRISH →
+      </button>
+
+      <div id="loginXato"
+        style="display:none;align-items:center;justify-content:center;gap:8px;text-align:center;color:#f87171;font-size:13px;font-weight:700;margin-top:16px;letter-spacing:1px;">
+        ✕ PAROL NOTO'G'RI
+      </div>
+
+      <div style="margin-top:24px;padding-top:20px;border-top:1px solid rgba(201,168,76,0.1);text-align:center;">
+        <div
+          style="font-size:10px;color:rgba(200,210,230,0.25);margin-bottom:10px;letter-spacing:2px;text-transform:uppercase;font-weight:700;">
+          Parollar</div>
+        <div style="font-size:11px;color:rgba(200,210,230,0.4);line-height:1.8;">
+          👑 Admin: <span style="color:var(--acc);font-weight:700;">3039</span><br>
+          👷 Ishchi: <span style="color:#60a5fa;font-weight:700;">1234</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TOPBAR ===== -->
+  <div class="topbar" style="position:relative;z-index:301;">
+    <div class="logo-wrap">
+      <div class="logo-rj">RJ</div>
+      <div>
+        <div class="logo-main">Biliard<span>Pro</span></div>
+        <div class="logo-sub">Boshqaruv</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div id="roleBadge"
+        style="display:none;padding:4px 10px;border-radius:6px;font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;">
+      </div>
+      <button class="rejim-btn" id="rejimBtn" onclick="rejimAlmashtir()">
+        <span id="rejimIkon">🌙</span><span id="rejimNom">Kecha</span>
+      </button>
+      <button class="rejim-btn" id="chiqishBtn" onclick="chiqish()"
+        style="display:none;border-color:rgba(248,113,113,0.5);background:rgba(248,113,113,0.1);color:#f87171;">
+        🚪 Chiqish
+      </button>
+      <div class="topbar-time">
+        <div id="tdate"></div>
+        <div id="ttime"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== NAV ===== -->
+  <div class="nav" style="position:relative;z-index:301;">
+    <button class="nav-btn active" onclick="showPage('stollar',this)">🎱 Stollar</button>
+    <button class="nav-btn" onclick="showPage('mahsulotlar',this)">🥤 Mahsulotlar</button>
+    <button class="nav-btn" onclick="showPage('qarz',this)">💸 Qarzlar</button>
+    <button class="nav-btn" onclick="showPage('hisobot',this)">📊 Hisobot</button>
+    <button class="nav-btn" onclick="showPage('sozlamalar',this)">⚙️ Sozlamalar</button>
+  </div>
+
+  <div class="main" style="position:relative;z-index:1;">
+
+    <!-- STOLLAR -->
+    <div id="page-stollar" class="page active">
+      <div class="flex-b mb12">
+        <div class="h-box" style="margin:0;padding:10px 14px;">
+          <div class="h-label">Band / Jami</div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:26px;font-weight:400;color:#fff;letter-spacing:1px;"
+            id="bandSoni">0/0</div>
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <button class="btn btn-ghost btn-sm" onclick="stolQoshModal()">+ Stol</button>
+          <button class="btn btn-ghost-red btn-sm" onclick="hammaniYop()">⏹ Hammasini yop</button>
+        </div>
+      </div>
+      <div class="sg" id="stollarGrid"></div>
+    </div>
+
+    <!-- MAHSULOTLAR -->
+    <div id="page-mahsulotlar" class="page">
+      <div class="flex-b mb12">
+        <div style="font-size:15px;font-weight:700;color:#fff;">🥤 Mahsulotlar</div>
+        <button class="btn btn-acc btn-sm" onclick="mahModalOch()">+ Qo'shish</button>
+      </div>
+      <div class="card" style="padding:10px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Nomi</th>
+              <th>Tan narxi</th>
+              <th>Sotish narxi</th>
+              <th>Miqdori</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="mahTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- QARZLAR -->
+    <div id="page-qarz" class="page">
+      <div class="flex-b mb12">
+        <div style="font-size:15px;font-weight:700;color:#fff;">💸 Qarzlar</div>
+        <button class="btn btn-ghost-red btn-sm" onclick="qarzQoshModal()">+ Qarz qo'shish</button>
+      </div>
+
+      <!-- Umumiy qarz -->
+      <div class="h-box" style="margin-bottom:12px;border-color:rgba(248,113,113,0.3);">
+        <div class="h-label">Umumiy qarz</div>
+        <div class="h-val" style="color:#f87171;" id="qarzJami">0 so'm</div>
+        <div style="font-size:12px;color:var(--t2);margin-top:4px;" id="qarzSoni">Qarz yo'q</div>
+      </div>
+
+      <!-- Qarz ro'yxat -->
+      <div id="qarzRoyxat">
+        <div style="text-align:center;color:var(--t2);padding:40px 20px;font-size:14px;">
+          💸 Hali qarz yo'q
+        </div>
+      </div>
+    </div>
+
+    <!-- HISOBOT -->
+    <div id="page-hisobot" class="page">
+      <div
+        style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+        <div style="font-size:15px;font-weight:700;color:var(--text);">📊 Hisobot</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-sm btn-ghost-blue" onclick="hisobotYuklaTXT()"
+            style="font-size:12px;font-weight:800;">📄 TXT</button>
+          <button class="btn btn-sm btn-ghost" onclick="hisobotYuklaCSV()" style="font-size:12px;font-weight:800;">📊
+            CSV</button>
+          <button class="btn btn-sm" onclick="hisobotSaqla()"
+            style="background:linear-gradient(135deg,#1a6b38,#0d4020);color:#4ade80;border:1px solid rgba(74,222,128,0.3);font-size:12px;font-weight:800;">💾
+            Saqlash</button>
+        </div>
+      </div>
+      <div class="pr">
+        <button class="pb active" onclick="setPeriod('bugun',this)">Bugun</button>
+        <button class="pb" onclick="setPeriod('hafta',this)">Hafta</button>
+        <button class="pb" onclick="setPeriod('oy',this)">Oy</button>
+      </div>
+      <div class="card" style="margin-bottom:10px;">
+        <div class="ct">🎱 Stol / Kabina daromadi</div>
+        <div id="hStolStat">
+          <div style="color:var(--t2);font-size:13px;text-align:center;padding:10px;">Sessiya yo'q</div>
+        </div>
+      </div>
+      <div class="h-box" style="margin-bottom:10px;border-color:rgba(201,168,76,0.3);">
+        <div class="h-label">💰 Umumiy tushum</div>
+        <div class="h-val" id="hJami">0 so'm</div>
+        <div style="font-size:12px;color:var(--t2);margin-top:4px;">Stol: <span
+            style="color:var(--acc);font-weight:700;" id="hStol">0</span></div>
+      </div>
+      <div class="h-box" style="margin-bottom:10px;border-color:rgba(74,222,128,0.2);">
+        <div class="h-label">🥤 Mahsulotlardan</div>
+        <div class="h-val" style="color:#4ade80;" id="hMah">0 so'm</div>
+        <div id="hMahRoyxat" style="margin-top:10px;"></div>
+      </div>
+    </div>
+
+    <!-- SOZLAMALAR -->
+    <div id="page-sozlamalar" class="page">
+      <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:12px;">⚙️ Sozlamalar</div>
+
+      <!-- REJIM KARTASI -->
+      <div class="card" style="margin-bottom:12px;border-color:rgba(201,168,76,0.3);">
+        <div class="ct">🌗 Rejim va narxlar</div>
+        <div
+          style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:var(--s2);border-radius:10px;border:1px solid var(--b);margin-bottom:10px;">
+          <div>
+            <div style="font-size:14px;font-weight:700;color:var(--text);" id="rejimKartaNom">🌙 Kechki rejim</div>
+            <div style="font-size:11px;color:var(--t2);margin-top:2px;" id="rejimKartaNarx">Stol narxi: 30 000 so'm/soat
+            </div>
+          </div>
+          <button class="btn btn-acc btn-sm" onclick="rejimAlmashtir();renderSoz();">🔄 Almashtirish</button>
+        </div>
+        <div
+          style="font-size:12px;color:var(--t2);line-height:1.6;padding:8px 12px;background:rgba(201,168,76,0.05);border-radius:8px;border:1px solid rgba(201,168,76,0.1);">
+          ☀️ <b style="color:var(--acc);">Kunduzgi rejim</b> — 40 000 so'm/soat<br>
+          🌙 <b style="color:#60a5fa;">Kechki rejim</b> — 30 000 so'm/soat<br>
+          <span style="color:var(--t2);font-size:11px;">Rejim almashtirilganda barcha stollar narxi avtomatik
+            o'zgaradi</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ct">🎱 Stol narxlari</div>
+        <div id="stolNarxList"></div>
+        <div class="divider"></div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-ghost-red btn-sm" onclick="stolOchir()">− Oxirgini o'chirish</button>
+          <span style="font-size:13px;color:var(--t2);">Jami: <b id="stolSoniN" style="color:var(--text);">0</b>
+            ta</span>
+          <button class="btn btn-ghost btn-sm" onclick="stolQoshModal()">+ Qo'shish</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ct">🔐 Parollarni o'zgartirish</div>
+
+        <!-- Admin parol -->
+        <div style="margin-bottom:16px;padding:14px;background:var(--s2);border-radius:10px;border:1px solid var(--b);">
+          <div style="font-size:13px;font-weight:700;color:var(--acc);margin-bottom:10px;">👑 Admin paroli</div>
+          <div class="fr">
+            <div class="fg"><label class="fl">Yangi parol</label><input class="fi" id="adminYangiParol" type="password"
+                placeholder="Yangi parol"></div>
+            <div class="fg"><label class="fl">Tasdiqlash</label><input class="fi" id="adminTasdiqParol" type="password"
+                placeholder="Qayta kiriting"></div>
+          </div>
+          <button class="btn btn-acc btn-sm" onclick="adminParolOzgartir()">🔐 Admin parolini o'zgartirish</button>
+        </div>
+
+        <!-- Ishchi parol -->
+        <div style="padding:14px;background:var(--s2);border-radius:10px;border:1px solid var(--b);">
+          <div style="font-size:13px;font-weight:700;color:#60a5fa;margin-bottom:10px;">👷 Ishchi paroli</div>
+          <div class="fr">
+            <div class="fg"><label class="fl">Yangi parol</label><input class="fi" id="ishchiYangiParol" type="password"
+                placeholder="Yangi parol"></div>
+            <div class="fg"><label class="fl">Tasdiqlash</label><input class="fi" id="ishchiTasdiqParol" type="password"
+                placeholder="Qayta kiriting"></div>
+          </div>
+          <button class="btn btn-ghost-blue btn-sm" onclick="ishchiParolOzgartir()">🔐 Ishchi parolini
+            o'zgartirish</button>
+        </div>
+
+        <div
+          style="font-size:12px;color:var(--t2);margin-top:12px;padding:10px;background:rgba(201,168,76,0.05);border-radius:8px;">
+          ℹ️ Hozirgi parollar:<br>
+          👑 Admin: <b style="color:var(--acc);" id="currentAdminParol">3039</b><br>
+          👷 Ishchi: <b style="color:#60a5fa;" id="currentIshchiParol">1234</b>
+        </div>
+      </div>
+      <div class="card" style="border-color:rgba(248,113,113,0.25);">
+        <div class="ct" style="color:#f87171;">🗑️ Ma'lumotlarni tozalash</div>
+        <div style="font-size:12px;color:var(--t2);margin-bottom:14px;">⚠️ Bu amalni bekor qilib bo'lmaydi! Tozalashdan
+          oldin hisobotni saqlang.</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div
+            style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:var(--s2);border-radius:10px;border:1px solid var(--b);">
+            <div>
+              <div style="font-size:14px;font-weight:700;color:var(--text);">📊 Hisobotlarni tozalash</div>
+              <div style="font-size:11px;color:var(--t2);margin-top:2px;">Barcha sessiya tarixi o'chiriladi</div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-ghost btn-sm"
+                onclick="showPage('hisobot',document.querySelector('.nav-btn:nth-child(4)'))">💾 Avval saqlang</button>
+              <button class="btn btn-ghost-red btn-sm" onclick="hisobotTozala()">🗑️</button>
+            </div>
+          </div>
+          <div
+            style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:var(--s2);border-radius:10px;border:1px solid var(--b);">
+            <div>
+              <div style="font-size:14px;font-weight:700;color:var(--text);">🥤 Mahsulotlarni tozalash</div>
+              <div style="font-size:11px;color:var(--t2);margin-top:2px;">Barcha mahsulotlar ro'yxati o'chiriladi</div>
+            </div>
+            <button class="btn btn-ghost-red btn-sm" onclick="mahsulotlarTozala()">🗑️ Tozalash</button>
+          </div>
+          <div
+            style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:var(--s2);border-radius:10px;border:1px solid var(--b);">
+            <div>
+              <div style="font-size:14px;font-weight:700;color:var(--text);">💸 Qarzlarni tozalash</div>
+              <div style="font-size:11px;color:var(--t2);margin-top:2px;">Barcha qarzlar ro'yxati o'chiriladi</div>
+            </div>
+            <button class="btn btn-ghost-red btn-sm" onclick="qarzlarTozala()">🗑️ Tozalash</button>
+          </div>
+          <div
+            style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:rgba(139,30,30,0.15);border-radius:10px;border:1px solid rgba(248,113,113,0.2);">
+            <div>
+              <div style="font-size:14px;font-weight:700;color:#f87171;">⚠️ Hammasini tozalash</div>
+              <div style="font-size:11px;color:var(--t2);margin-top:2px;">Barcha ma'lumotlar o'chiriladi (sessiya,
+                mahsulot, qarz)</div>
+            </div>
+            <button class="btn btn-red btn-sm" onclick="hammaTozala()">🗑️ Hammasi</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+
+  <!-- ===== MODALS ===== -->
+  <div class="ov" id="stolOchM">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="mt"><span id="stolOchT">Boshlash</span><button class="mc" onclick="mYop('stolOchM')">✕</button></div>
+      <div id="stolOchC"></div>
+    </div>
+  </div>
+  <div class="ov" id="stolYopM">
+    <div class="modal wide">
+      <div class="modal-handle"></div>
+      <div class="mt"><span id="stolYopT">Yakunlash</span><button class="mc" onclick="mYop('stolYopM')">✕</button></div>
+      <div id="stolYopC"></div>
+    </div>
+  </div>
+  <div class="ov" id="partiyaYopM">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="mt"><span id="pyT">Partiya</span><button class="mc" onclick="mYop('partiyaYopM')">✕</button></div>
+      <div id="pyC"></div>
+    </div>
+  </div>
+  <div class="ov" id="partiyalarM">
+    <div class="modal wide">
+      <div class="modal-handle"></div>
+      <div class="mt"><span id="partiyalarT">Partiyalar</span><button class="mc"
+          onclick="mYop('partiyalarM')">✕</button></div>
+      <div id="partiyalarC"></div>
+    </div>
+  </div>
+
+  <div class="ov" id="stolQoshM">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="mt">Stol / Kabina Qo'shish<button class="mc" onclick="mYop('stolQoshM')">✕</button></div>
+      <div class="fg"><label class="fl">Nomi (ixtiyoriy)</label><input class="fi" id="qoshNomi"
+          placeholder="VIP, Kabina 1..."></div>
+      <div class="fg"><label class="fl">Turi</label>
+        <select class="fs" id="qoshTuri">
+          <option value="stol">🎱 Oddiy Stol</option>
+          <option value="kabina">🚪 Kabina</option>
+        </select>
+      </div>
+      <div class="fg"><label class="fl">Soatlik narxi (so'm)</label><input class="fi" id="qoshNarx" type="number"
+          inputmode="numeric" value="40000"></div>
+      <button class="btn btn-acc btn-full btn-lg" onclick="stolQosh()">+ QO'SHISH</button>
+    </div>
+  </div>
+
+  <div class="ov" id="mahStolM">
+    <div class="modal" style="max-width:400px;">
+      <div class="modal-handle"></div>
+      <div class="mt"><span id="mahStolT">Mahsulot</span><button class="mc" onclick="mYop('mahStolM')">✕</button></div>
+      <div id="mahStolC"></div>
+    </div>
+  </div>
+
+  <div class="ov" id="mahM">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="mt"><span id="mahT">Mahsulot</span><button class="mc" onclick="mYop('mahM')">✕</button></div>
+      <div class="fg"><label class="fl">Nomi *</label><input class="fi" id="mNomi" placeholder="Kola, Pepsi..."></div>
+      <div class="fr">
+        <div class="fg"><label class="fl">Tan narxi (sotib olingan)</label><input class="fi" id="mTanNarxi"
+            type="number" inputmode="numeric" placeholder="0"></div>
+        <div class="fg"><label class="fl">Sotish narxi *</label><input class="fi" id="mNarxi" type="number"
+            inputmode="numeric" placeholder="0"></div>
+      </div>
+      <div class="fg"><label class="fl">Miqdori (omborda)</label><input class="fi" id="mMiq" type="number"
+          inputmode="numeric" placeholder="0"></div>
+      <input type="hidden" id="mEid">
+      <button class="btn btn-acc btn-full btn-lg" onclick="mahSaqla()">SAQLASH</button>
+    </div>
+  </div>
+
+  <div class="ov" id="rezervM">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="mt"><span id="rezervT">Band qilish</span><button class="mc" onclick="mYop('rezervM')">✕</button></div>
+      <div class="fg"><label class="fl">Soat (nechiga band?) *</label><input class="fi" id="rVaqt" type="time"></div>
+      <div class="fg"><label class="fl">Telefon / Ism</label><input class="fi" id="rKim"
+          placeholder="+998 90 123 45 67"></div>
+      <div class="fg"><label class="fl">Izoh</label><input class="fi" id="rIzoh" placeholder="Qo'shimcha..."></div>
+      <input type="hidden" id="rId">
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-ghost-blue btn-full btn-lg" onclick="rezervSaqla()">BAND QILISH</button>
+        <button class="btn btn-ghost-red btn-sm" onclick="rezervBekor()" id="rBekorBtn"
+          style="display:none;">BEKOR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STOL NOM TAHRIRLASH MODAL -->
+  <div class="ov" id="stolNomM">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="mt"><span id="stolNomT">✏️ Stol nomini o'zgartirish</span><button class="mc"
+          onclick="mYop('stolNomM')">✕</button></div>
+      <div class="fg"><label class="fl">Yangi nom</label><input class="fi" id="snNom"
+          placeholder="VIP, Kabina 1, Stol A..."></div>
+      <input type="hidden" id="snId">
+      <button class="btn btn-acc btn-full btn-lg" onclick="stolNomSaqla()">💾 SAQLASH</button>
+    </div>
+  </div>
+
+  <!-- QARZ MODAL -->
+  <div class="ov" id="qarzM">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="mt"><span id="qarzMT">💸 Qarz qo'shish</span><button class="mc" onclick="mYop('qarzM')">✕</button>
+      </div>
+      <div class="fg"><label class="fl">Ism *</label><input class="fi" id="qNomi" placeholder="Ism yoki laqab"></div>
+      <div class="fg"><label class="fl">Telefon</label><input class="fi" id="qTel" type="tel" inputmode="tel"
+          placeholder="+998 90 ..."></div>
+      <div class="fg"><label class="fl">Qarz miqdori (so'm) *</label><input class="fi" id="qSumma" type="number"
+          inputmode="numeric" placeholder="0"></div>
+      <div class="fg"><label class="fl">Izoh</label><input class="fi" id="qIzoh" placeholder="Bilyart, ichimlik...">
+      </div>
+      <input type="hidden" id="qEid">
+      <button class="btn btn-red btn-full btn-lg" onclick="qarzSaqla()">💸 SAQLASH</button>
+    </div>
+  </div>
+
+  <script>
+    // ===== DB =====
+    const K1 = 'bp_v7', K2 = 'bp_v7b';
+    // API URL - production yoki local
+    const API_URL = window.location.hostname === 'localhost' 
+      ? 'http://localhost:3000/api/data' 
+      : window.location.origin + '/api/data';
+    let db = { stollar: [], mahsulotlar: [], sessiyalar: [], qarzlar: [], soz: { adminParol: '3039', ishchiParol: '1234' } };
+    let useMongoDB = false; // MongoDB ishlatish (true) yoki LocalStorage (false)
+
+    // MongoDB'dan ma'lumot olish
+    async function dbLoadFromMongo() {
+      try {
+        const response = await fetch(API_URL);
+        if (response.ok) {
+          const data = await response.json();
+          if (data && data.stollar) {
+            db = {
+              stollar: data.stollar || [],
+              mahsulotlar: data.mahsulotlar || [],
+              sessiyalar: data.sessiyalar || [],
+              qarzlar: data.qarzlar || [],
+              soz: data.soz || { adminParol: '3039', ishchiParol: '1234' }
+            };
+            console.log('✅ MongoDB\'dan yuklandi');
+            return true;
+          }
+        }
+      } catch (err) {
+        console.warn('⚠️ MongoDB ulanmadi, LocalStorage ishlatiladi:', err.message);
+      }
+      return false;
+    }
+
+    // MongoDB'ga saqlash
+    async function dbSaveToMongo() {
+      if (!useMongoDB) return;
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(db)
+        });
+        if (response.ok) {
+          console.log('✅ MongoDB\'ga saqlandi');
+        }
+      } catch (err) {
+        console.warn('⚠️ MongoDB\'ga saqlanmadi:', err.message);
+      }
+    }
+
+    // LocalStorage'dan yuklash
+    function dbLoad() {
+      const srcs = [() => localStorage.getItem(K1), () => localStorage.getItem(K2), () => sessionStorage.getItem(K1), () => window._bp_backup];
+      for (const src of srcs) {
+        try { const raw = src(); if (raw) { const p = typeof raw === 'string' ? JSON.parse(raw) : raw; if (p && p.stollar) { db = p; return; } } } catch (e) { }
+      }
+    }
+
+    // LocalStorage'ga saqlash
+    function dbSave() {
+      const str = JSON.stringify(db);
+      window._bp_backup = db;
+      try { localStorage.setItem(K1, str); } catch (e) { }
+      try { localStorage.setItem(K2, str); } catch (e) { }
+      try { sessionStorage.setItem(K1, str); } catch (e) { }
+
+      // MongoDB'ga ham saqlash (agar yoqilgan bo'lsa)
+      if (useMongoDB) {
+        dbSaveToMongo();
+      }
+    }
+
+    setInterval(dbSave, 30000);
+    window.addEventListener('beforeunload', dbSave);
+    window.addEventListener('pagehide', dbSave);
+    window.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') dbSave(); });
+
+    function uid() { return Date.now().toString(36) + Math.random().toString(36).substr(2, 5); }
+    function som(n) { return Number(n || 0).toLocaleString('uz-UZ') + ' so\'m'; }
+    function pad(n) { return String(n).padStart(2, '0'); }
+    function elSec(b) { return Math.max(0, Math.floor((Date.now() - new Date(b).getTime()) / 1000)); }
+    function elMin(b) { return Math.max(0, Math.floor((Date.now() - new Date(b).getTime()) / 60000)); }
+    function timerStr(b) { const s = elSec(b), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sc = s % 60; return h > 0 ? pad(h) + ':' + pad(m) + ':' + pad(sc) : pad(m) + ':' + pad(sc); }
+    function minFmt(m) { const h = Math.floor(m / 60), mn = m % 60; return h > 0 ? h + 's ' + mn + 'd' : mn + ' daq'; }
+    function stolDaqNarx(s) { return Math.round((Number(s.narx) || (kunRejim ? 30000 : 40000)) / 60); }
+    function nomi(s) { return s.nomi || ((s.turi === 'kabina' ? 'Kabina ' : 'Stol ') + s.r); }
+    function fV(iso) { return new Date(iso).toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' }); }
+
+    // ===== CLOCK =====
+    function tick() {
+      const n = new Date();
+      document.getElementById('tdate').textContent = n.toLocaleDateString('uz-UZ', { weekday: 'long', day: '2-digit', month: 'long' });
+      document.getElementById('ttime').textContent = pad(n.getHours()) + ':' + pad(n.getMinutes()) + ':' + pad(n.getSeconds());
+      tickTimers();
+    }
+    setInterval(tick, 1000); tick();
+
+
+    // ===== TOAST =====
+    function toast(msg, type = 'green') {
+      const c = { green: ['#34d47a', '#111'], acc: ['#f5c842', '#111'], red: ['#ff5f6d', '#fff'], blue: ['#5b9bf8', '#111'] };
+      const el = document.createElement('div'); el.className = 'toast';
+      const t = c[type] || c.green; el.style.background = t[0]; el.style.color = t[1];
+      el.textContent = msg; document.body.appendChild(el); setTimeout(() => el.remove(), 2800);
+    }
+
+    // ===== MODAL =====
+    function mOch(id) { document.getElementById(id).classList.add('open'); }
+    function mYop(id) { document.getElementById(id).classList.remove('open'); }
+    document.querySelectorAll('.ov').forEach(m => { m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); }); });
+
+    // ===== NAV =====
+    function showPage(n, btn) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('page-' + n).classList.add('active');
+      btn.classList.add('active');
+      if (n === 'stollar') renderStollar();
+      else if (n === 'mahsulotlar') renderMah();
+      else if (n === 'qarz') renderQarz();
+      else if (n === 'hisobot') renderHisobot('bugun');
+      else if (n === 'sozlamalar') renderSoz();
+    }
+
+    // ===== STOLLAR =====
+    function renderStollar() {
+      const g = document.getElementById('stollarGrid');
+      if (!db.stollar.length) {
+        g.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--t2);padding:50px;font-size:14px;">Stol yo\'q.<br><br><button class="btn btn-ghost" onclick="stolQoshModal()">+ Stol qo\'shish</button></div>';
+        renderTopStats(); return;
+      }
+      g.innerHTML = db.stollar.map(s => stolCard(s)).join('');
+      renderTopStats();
+      const sn = document.getElementById('stolSoniN'); if (sn) sn.textContent = db.stollar.length;
+    }
+
+    function stolCard(s) {
+      const isBand = !!s.bosh, isRez = !!(s.rez && s.rez.vaqt), isKab = s.turi === 'kabina';
+      let cls = isKab ? 'kabina ' : '';
+      if (isBand) cls += 'band'; else if (isRez) cls += 'rezerv';
+
+      let timer = '', sumHtml = '', info = '';
+      if (isBand) {
+        const d = elMin(s.bosh), sp = d * stolDaqNarx(s);
+        timer = timerStr(s.bosh); sumHtml = som(sp); info = 'Boshlangan: ' + fV(s.bosh);
+      }
+      const stolNomi = nomi(s), stolIkon = isKab ? '🚪' : '🎱';
+
+      // Partiyalar (alohida section)
+      const partiyalar = s.partiyalar || [];
+      let partHtml = '';
+      if (partiyalar.length) {
+        partHtml = '<div class="sc-section">'
+          + '<div class="sc-sect-title">✅ Yakunlangan partiyalar (' + partiyalar.length + ')</div>'
+          + '<div class="sc-part-list">'
+          + partiyalar.map(p => {
+            const borderCol = p.tolandi ? 'var(--green-bright)' : 'var(--red-bright)';
+            return '<div class="sc-part-item" style="border-left-color:' + borderCol + ';">'
+              + '<div class="sc-part-top">'
+              + '<div style="flex:1;">'
+              + '<div class="sc-part-name">Partiya #' + p.n + '</div>'
+              + '<div class="sc-part-meta">' + minFmt(p.daq) + ' &nbsp;·&nbsp; '
+              + (p.tolandi ? '<span style="color:#4ade80;">To\'landi</span>' : '<span style="color:#f87171;">To\'lanmadi</span>')
+              + '</div>'
+              + (p.sp ? '<div style="font-size:11px;color:var(--t2);margin-top:2px;">Stol: <b style="color:#fff;">' + som(p.sp) + '</b>' + (p.mp ? ' + Mah: <b style="color:var(--acc-light);">' + som(p.mp) + '</b>' : '') + '</div>' : '')
+              + '</div>'
+              + '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">'
+              + '<div class="sc-part-sum">' + som(p.jami) + '</div>'
+              + (!p.tolandi ? '<button onclick="partiyaTolandi(\'' + s.id + '\',\'' + p.id + '\')" title="To\'landi" style="background:none;border:none;cursor:pointer;font-size:20px;line-height:1;padding:1px 3px;">✅</button>' : '<span style="font-size:16px;" title="To\'langan">✅</span>')
+              + '<button onclick="partiyaOchir(\'' + s.id + '\',\'' + p.id + '\')" title="O\'chirish" style="background:none;border:none;cursor:pointer;font-size:20px;line-height:1;padding:1px 3px;opacity:0.75;" onmouseenter="this.style.opacity=1" onmouseleave="this.style.opacity=0.75">🗑️</button>'
+              + '</div>'
+              + '</div></div>';
+          }).join('')
+          + '</div></div>';
+      }
+
+      // Joriy mahsulotlar (alohida section, partiyalardan AJRALGAN)
+      const joriyMah = s.mah || [];
+      let mahHtml = '';
+      if (joriyMah.length) {
+        mahHtml = '<div class="sc-section" style="border-top:1px solid var(--b);margin-top:0;">'
+          + '<div class="sc-sect-title">🥤 Mahsulotlar</div>'
+          + '<div class="sc-mah-list">'
+          + joriyMah.map(m => {
+            const vaqtStr = m.vaqt ? (' • ' + timerStr(m.vaqt)) : '';
+            return '<div class="sc-mah-row">'
+              + '<div style="display:flex;flex-direction:column;gap:2px;">'
+              + '<span class="sc-mah-name">' + m.nm + ' <span class="sc-mah-qty">×' + m.q + '</span></span>'
+              + '<span style="font-size:10px;color:var(--t2);font-weight:600;">⏱️' + vaqtStr + '</span>'
+              + (m.tolandi ? '<span style="font-size:10px;color:#4ade80;font-weight:700;">✅ To\'landi</span>' : '<span style="font-size:10px;color:#f87171;font-weight:700;">⏳ Kutilmoqda</span>')
+              + '</div>'
+              + '<div style="display:flex;align-items:center;gap:5px;">'
+              + '<span class="sc-mah-sum">' + som(m.n * m.q) + '</span>'
+              + (!m.tolandi ? '<button onclick="mahKartochkaTolandi(\'' + s.id + '\',\'' + m.id + '\')" title="To\'landi" style="background:none;border:none;cursor:pointer;font-size:18px;line-height:1;padding:1px 2px;">✅</button>' : '')
+              + '<button onclick="mahStolOchir(\'' + s.id + '\',\'' + m.id + '\')" title="O\'chirish" style="background:none;border:none;cursor:pointer;font-size:18px;line-height:1;padding:1px 2px;opacity:0.75;" onmouseenter="this.style.opacity=1" onmouseleave="this.style.opacity=0.75">🗑️</button>'
+              + '</div>'
+              + '</div>';
+          }).join('')
+          + '</div></div>';
+      }
+
+      const rezBar = isRez && !isBand ? '<div class="srez-bar">📅 ' + s.rez.vaqt + ' ga band' + (s.rez.kim ? ' — ' + s.rez.kim : '') + '</div>' : '';
+
+      let statCls = 'ss-free', statTxt = 'BO\'SH';
+      if (isBand) { statCls = 'ss-band'; statTxt = 'BAND'; }
+      else if (isRez) { statCls = 'ss-rez'; statTxt = 'REZERV'; }
+      else if (isKab) { statCls = 'ss-kab'; statTxt = 'KABINA'; }
+
+      return '<div class="stol ' + cls + '" id="sc-' + s.id + '">'
+        + '<div class="sh">'
+        + '<div class="sh-left">'
+        + '<div class="snum">' + s.r + '</div>'
+        + '<div style="display:flex;flex-direction:column;gap:5px;padding-top:4px;">'
+        + '<div class="sname" style="display:flex;align-items:center;gap:6px;">'
+        + '<span>' + stolIkon + ' ' + stolNomi + '</span>'
+        + '<button onclick="stolNomOch(\'' + s.id + '\')" title="Nomini o\'zgartirish" style="background:none;border:none;cursor:pointer;font-size:14px;opacity:0.6;padding:0;line-height:1;" onmouseenter="this.style.opacity=1" onmouseleave="this.style.opacity=0.6">✏️</button>'
+        + '</div>'
+        + '<span class="sstat ' + statCls + '">' + statTxt + '</span>'
+        + '</div>'
+        + '</div>'
+        + '</div>'
+        + '<div class="sbody">'
+        + (isBand
+          ? '<div class="stimer-label">VAQT</div>'
+          + '<div class="stimer" id="tmr-' + s.id + '">' + timer + '</div>'
+          + '<div class="ssum-label">HISOB</div>'
+          + '<div class="ssum" id="sm-' + s.id + '">' + sumHtml + '</div>'
+          + '<div class="sinfo">' + info + '</div>'
+          : '<div style="height:8px;"></div>')
+        + '</div>'
+        + partHtml
+        + mahHtml
+        + rezBar
+        + '<div class="sfoot">'
+        + (!isBand
+          ? '<button class="btn btn-green btn-sm" onclick="stolOch(\'' + s.id + '\')">▶ BOSHLASH</button>'
+          + '<button class="btn btn-ghost-blue btn-sm" onclick="rezervOch(\'' + s.id + '\')">📅 BAND</button>'
+          : '<button class="btn btn-sm btn-foot-part" onclick="partiyaYopOch(\'' + s.id + '\')">⏸ PARTIYA</button>'
+          + '<button class="btn btn-sm btn-foot-mah" onclick="mahStolOch(\'' + s.id + '\')">🥤 MAH</button>'
+          + '<button class="btn btn-sm btn-foot-yop" onclick="stolYopOch(\'' + s.id + '\')">⏹ YOPISH</button>')
+        + '</div></div>';
+    }
+
+    function tickTimers() {
+      db.stollar.forEach(s => {
+        if (!s.bosh) return;
+        const d = elMin(s.bosh), sp = d * stolDaqNarx(s);
+        const tEl = document.getElementById('tmr-' + s.id), sEl = document.getElementById('sm-' + s.id);
+        if (tEl) tEl.textContent = timerStr(s.bosh);
+        if (sEl) sEl.textContent = som(sp);
+      });
+    }
+
+    function renderTopStats() {
+      const band = db.stollar.filter(s => s.bosh).length;
+      document.getElementById('bandSoni').textContent = band + '/' + db.stollar.length;
+    }
+
+    // ===== STOL OCHISH =====
+    function stolOch(id) {
+      const s = db.stollar.find(x => x.id === id); if (!s) return;
+      const soatNarx = Number(s.narx) || 40000;
+      document.getElementById('stolOchT').textContent = '▶ ' + nomi(s);
+      document.getElementById('stolOchC').innerHTML =
+        '<div style="text-align:center;padding:10px 0 18px;">'
+        + '<div style="font-family:\'Bebas Neue\',sans-serif;font-size:64px;color:#fff;line-height:1;">' + s.r + '</div>'
+        + '<div style="font-size:14px;color:var(--t2);margin-top:4px;">' + nomi(s) + '</div>'
+        + '<div style="font-size:22px;font-weight:800;color:#fff;margin-top:10px;">' + som(soatNarx) + ' / soat</div>'
+        + '<div style="font-size:12px;color:var(--t2);margin-top:3px;">= ' + som(stolDaqNarx(s)) + ' / daqiqa</div>'
+        + '</div>'
+        + '<button class="btn btn-green btn-full btn-lg" onclick="stolBoshlash(\'' + id + '\')">▶ BOSHLASH</button>';
+      mOch('stolOchM');
+    }
+    function stolBoshlash(id) {
+      const s = db.stollar.find(x => x.id === id); if (!s) return;
+      s.bosh = new Date().toISOString(); s.mah = []; s.partiyalar = []; s.rez = null;
+      dbSave(); mYop('stolOchM'); renderStollar(); toast('✅ ' + nomi(s) + ' boshlandi!', 'green');
+    }
+
+    // ===== PARTIYA YOPISH =====
+    function partiyaYopOch(id) {
+      const s = db.stollar.find(x => x.id === id); if (!s || !s.bosh) return;
+      const d = elMin(s.bosh), sp = d * stolDaqNarx(s);
+      const partN = (s.partiyalar || []).length + 1;
+      document.getElementById('pyT').textContent = nomi(s) + ' — Partiya #' + partN;
+      document.getElementById('pyC').innerHTML =
+        '<div style="background:var(--s2);border-radius:10px;padding:14px;margin-bottom:12px;border:1px solid var(--b);">'
+        + '<div style="font-size:11px;color:var(--t2);font-weight:700;margin-bottom:10px;letter-spacing:1px;text-transform:uppercase;">⏱️ Partiya ma\'lumoti</div>'
+        + '<div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px;"><span style="color:var(--t2);">Boshlangan:</span><span style="font-weight:700;color:#fff;">' + fV(s.bosh) + '</span></div>'
+        + '<div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px;"><span style="color:var(--t2);">Davomiylik:</span><span style="color:#4ade80;font-weight:800;font-family:\'Rajdhani\',sans-serif;font-size:18px;">' + timerStr(s.bosh) + '</span></div>'
+        + '<div style="display:flex;justify-content:space-between;font-size:14px;"><span style="color:var(--t2);">Stol puli:</span><span style="font-weight:800;color:#fff;">' + som(sp) + '</span></div>'
+        + '<div style="border-top:1px solid var(--b);margin-top:12px;padding-top:12px;display:flex;justify-content:space-between;align-items:center;">'
+        + '<span style="font-size:15px;font-weight:800;color:#fff;">JAMI:</span>'
+        + '<span style="font-family:\'Bebas Neue\',sans-serif;font-size:30px;color:var(--acc);letter-spacing:1px;">' + som(sp) + '</span>'
+        + '</div></div>'
+        + '<div style="font-size:12px;color:var(--t2);margin-bottom:12px;padding:9px 12px;background:rgba(96,165,250,0.07);border-radius:8px;border:1px solid rgba(96,165,250,0.15);">ℹ️ Mahsulotlar alohida hisoblanadi. Partiya yopilganda faqat vaqt hisobi saqlanadi.</div>'
+        + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">'
+        + '<button class="btn btn-green btn-full btn-lg" onclick="partiyaYakunla(\'' + id + '\',true)">✅ To\'landi</button>'
+        + '<button class="btn btn-red btn-full btn-lg" onclick="partiyaYakunla(\'' + id + '\',false)">❌ To\'lanmadi</button>'
+        + '</div>';
+      mOch('partiyaYopM');
+    }
+
+    function partiyaYakunla(id, tolandi) {
+      const s = db.stollar.find(x => x.id === id); if (!s || !s.bosh) return;
+      const d = elMin(s.bosh), narx = stolDaqNarx(s), sp = d * narx, jami = sp;
+      s.partiyalar = s.partiyalar || [];
+      // Partiyaga faqat stol vaqti va puli saqlanadi — mahsulotlar QO'SHILMAYDI
+      s.partiyalar.push({ id: uid(), n: s.partiyalar.length + 1, bosh: s.bosh, yop: new Date().toISOString(), daq: d, narx, sp, mp: 0, mah: [], jami, tolandi });
+      // Faqat taymer qayta boshlanadi, mahsulotlar o'CHMAS
+      s.bosh = new Date().toISOString();
+      // s.mah — o'zgartirilmaydi, mahsulotlar qoladi
+      dbSave(); mYop('partiyaYopM'); renderStollar();
+      toast((tolandi ? '✅ To\'landi' : '❌ To\'lanmadi') + ' — Partiya #' + s.partiyalar.length, 'acc');
+    }
+
+    // ===== STOL TO'LIQ YOPISH =====
+    function stolYopOch(id) {
+      const s = db.stollar.find(x => x.id === id); if (!s || !s.bosh) return;
+      const d = elMin(s.bosh), sp = d * stolDaqNarx(s), mah = s.mah || [], mp = mah.reduce((a, m) => a + m.n * m.q, 0), joriyJami = sp + mp;
+      const partiyalar = s.partiyalar || [], partJami = partiyalar.reduce((a, p) => a + p.jami, 0), umumiy = partJami + joriyJami;
+
+      let partHtml = '';
+      if (partiyalar.length) {
+        partHtml = '<div style="margin-bottom:12px;">'
+          + '<div style="font-size:10px;font-weight:700;color:var(--t2);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">Oldingi partiyalar</div>'
+          + '<div style="display:flex;flex-direction:column;gap:6px;">'
+          + partiyalar.map(p => '<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:var(--s2);border-radius:8px;border-left:2px solid ' + (p.tolandi ? '#4ade80' : '#f87171') + ';">'
+            + '<div><div style="font-size:13px;font-weight:700;color:#fff;">Partiya #' + p.n + '</div>'
+            + '<div style="font-size:11px;color:var(--t2);margin-top:2px;">' + minFmt(p.daq) + ' · ' + (p.tolandi ? '<span style="color:#4ade80;">To\'landi</span>' : '<span style="color:#f87171;">To\'lanmadi</span>') + '</div></div>'
+            + '<div style="font-family:\'Rajdhani\',sans-serif;font-size:18px;font-weight:700;color:var(--acc);">' + som(p.jami) + '</div>'
+            + '</div>').join('')
+          + '<div style="text-align:right;font-size:12px;color:var(--t2);font-weight:700;margin-top:6px;">Partiyalar jami: <span style="color:#fff;">' + som(partJami) + '</span></div>'
+          + '</div></div>';
+      }
+
+      let joriyMahHtml = '';
+      if (mah.length) {
+        joriyMahHtml = '<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--b);">'
+          + '<div style="font-size:10px;font-weight:700;color:var(--t2);letter-spacing:1px;text-transform:uppercase;margin-bottom:7px;">Mahsulotlar</div>'
+          + mah.map(m => '<div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0;border-bottom:1px solid var(--b);">'
+            + '<span style="color:var(--text2);">' + m.nm + ' ×' + m.q + '</span>'
+            + '<span style="color:#4ade80;font-weight:700;">' + som(m.n * m.q) + '</span></div>').join('')
+          + '<div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-top:5px;">'
+          + '<span style="color:var(--t2);">Mahsulot jami:</span>'
+          + '<span style="color:#4ade80;">' + som(mp) + '</span></div></div>';
+        joriyMahHtml += '</div>';
+      }
+
+      document.getElementById('stolYopT').textContent = nomi(s) + ' — Yakunlash';
+      document.getElementById('stolYopC').innerHTML =
+        partHtml
+        + '<div style="background:var(--s2);border-radius:10px;padding:14px;margin-bottom:14px;border:1px solid var(--b);">'
+        + '<div style="font-size:10px;font-weight:700;color:var(--t2);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;">Hozirgi partiya</div>'
+        + '<div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:7px;"><span style="color:var(--t2);">Boshlangan</span><span style="font-weight:700;color:#fff;">' + fV(s.bosh) + '</span></div>'
+        + '<div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:7px;"><span style="color:var(--t2);">Davomiylik</span><span style="color:#4ade80;font-weight:700;font-family:\'Rajdhani\',sans-serif;font-size:17px;">' + timerStr(s.bosh) + '</span></div>'
+        + '<div style="display:flex;justify-content:space-between;font-size:14px;"><span style="color:var(--t2);">Stol puli</span><span style="font-weight:700;color:#fff;">' + som(sp) + '</span></div>'
+        + joriyMahHtml
+        + '<div style="border-top:1px solid var(--b);margin-top:10px;padding-top:10px;display:flex;justify-content:space-between;align-items:center;">'
+        + '<span style="font-size:12px;font-weight:700;color:var(--t2);">Partiya jami</span>'
+        + '<span style="font-family:\'Bebas Neue\',sans-serif;font-size:26px;color:var(--acc);">' + som(joriyJami) + '</span>'
+        + '</div></div>'
+        + '<div style="background:rgba(201,168,76,0.07);border:1px solid rgba(201,168,76,0.2);border-radius:10px;padding:14px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;">'
+        + '<div><div style="font-size:10px;font-weight:700;color:var(--t2);letter-spacing:1px;text-transform:uppercase;margin-bottom:3px;">Umumiy jami</div>'
+        + (partiyalar.length ? '<div style="font-size:11px;color:var(--t2);">' + partiyalar.length + ' partiya + hozirgi</div>' : '')
+        + '</div>'
+        + '<div style="font-family:\'Bebas Neue\',sans-serif;font-size:40px;color:var(--acc);letter-spacing:2px;line-height:1;">' + som(umumiy) + '</div>'
+        + '</div>'
+        + '<button class="btn btn-green btn-full btn-lg" onclick="stolYakunla(\'' + id + '\')">✓ TO\'LANGAN — YOPISH</button>';
+      mOch('stolYopM');
+    }
+
+    function stolYakunla(id) {
+      const s = db.stollar.find(x => x.id === id); if (!s || !s.bosh) return;
+      const d = elMin(s.bosh), narx = stolDaqNarx(s), sp = d * narx;
+      const mah = [...(s.mah || [])], mp = mah.reduce((a, m) => a + m.n * m.q, 0);
+      const partiyalar = [...(s.partiyalar || [])], partJami = partiyalar.reduce((a, p) => a + p.jami, 0);
+      const joriyJami = sp; // Faqat stol vaqt puli (mahsulot alohida)
+      mah.forEach(sm => { const m = db.mahsulotlar.find(x => x.id === sm.id); if (m && m.miq) m.miq = Math.max(0, Number(m.miq) - sm.q); });
+      db.sessiyalar.push({ id: uid(), sana: new Date().toISOString(), sId: s.id, sR: s.r, sNomi: s.nomi, sTuri: s.turi, bosh: s.bosh, daq: d, narx, sp, mah, mp, jami: joriyJami, partiyalar, partJami, umumiyJami: partJami + joriyJami + mp, tolov: 'tolangan' });
+      s.bosh = null; s.mah = []; s.partiyalar = [];
+      dbSave(); mYop('stolYopM'); renderStollar();
+      toast('✅ ' + nomi(s) + ' yopildi — ' + som(partJami + joriyJami + mp), 'acc');
+    }
+
+    // ===== POPUP MENU TOGGLE =====
+    function partMenuToggle(id, e) {
+      e.stopPropagation();
+      const el = document.getElementById(id);
+      const isOpen = el.style.display === 'block';
+      // barchasini yop
+      document.querySelectorAll('[id^="pm-"],[id^="mm-"]').forEach(x => x.style.display = 'none');
+      el.style.display = isOpen ? 'none' : 'block';
+    }
+    function mahMenuToggle(id, e) {
+      e.stopPropagation();
+      const el = document.getElementById(id);
+      const isOpen = el.style.display === 'block';
+      document.querySelectorAll('[id^="pm-"],[id^="mm-"]').forEach(x => x.style.display = 'none');
+      el.style.display = isOpen ? 'none' : 'block';
+    }
+    document.addEventListener('click', function () {
+      document.querySelectorAll('[id^="pm-"],[id^="mm-"]').forEach(x => x.style.display = 'none');
+    });
+
+    // ===== MAHSULOT TO'LANDI (kartochkadan) =====
+    function mahKartochkaTolandi(stolId, mahId) {
+      const s = db.stollar.find(x => x.id === stolId); if (!s) return;
+      const m = (s.mah || []).find(x => x.id === mahId); if (!m) return;
+      if (m.tolandi) { toast('Allaqachon to\'langan', 'green'); return; }
+      if (!confirm(m.nm + ' × ' + m.q + ' — ' + som(m.n * m.q) + ' to\'landi deb belgilansinmi?')) return;
+      m.tolandi = true;
+      dbSave(); renderStollar(); toast('✅ ' + m.nm + ' to\'landi deb belgilandi', 'green');
+    }
+
+    // ===== PARTIYA TOLANDI / OCHIR (KARTOCHKADAN) =====
+    function partiyaTolandi(stolId, partId) {
+      const s = db.stollar.find(x => x.id === stolId); if (!s) return;
+      const p = (s.partiyalar || []).find(x => x.id === partId); if (!p) return;
+      if (!confirm('Partiya #' + p.n + ' — ' + som(p.jami) + ' to\'landi deb belgilansinmi?')) return;
+      p.tolandi = true;
+      dbSave(); renderStollar(); toast('✅ Partiya #' + p.n + ' to\'landi deb belgilandi', 'green');
+    }
+    function partiyaOchir(stolId, partId) {
+      const s = db.stollar.find(x => x.id === stolId); if (!s) return;
+      const p = (s.partiyalar || []).find(x => x.id === partId); if (!p) return;
+      if (!confirm('Partiya #' + p.n + ' o\'chirilsinmi?')) return;
+      s.partiyalar = s.partiyalar.filter(x => x.id !== partId);
+      dbSave(); renderStollar(); toast('🗑 Partiya o\'chirildi', 'red');
+    }
+    // ===== MAHSULOT STOL KARTOCHKADAN OCHIRISH =====
+    function mahStolOchir(stolId, mahId) {
+      const s = db.stollar.find(x => x.id === stolId); if (!s) return;
+      const m = (s.mah || []).find(x => x.id === mahId); if (!m) return;
+      if (!confirm(m.nm + ' o\'chirilsinmi?')) return;
+      s.mah = s.mah.filter(x => x.id !== mahId);
+      dbSave(); renderStollar(); toast('🗑 Mahsulot o\'chirildi', 'red');
+    }
+
+    function hammaniYop() {
+      const band = db.stollar.filter(s => s.bosh);
+      if (!band.length) { toast('Band stol yo\'q', 'red'); return; }
+      if (!confirm(band.length + ' ta stol/kabina yopilsinmi?')) return;
+      band.forEach(s => {
+        const d = elMin(s.bosh), narx = stolDaqNarx(s), sp = d * narx;
+        const mah = [...(s.mah || [])], mp = mah.reduce((a, m) => a + m.n * m.q, 0);
+        const partiyalar = [...(s.partiyalar || [])], partJami = partiyalar.reduce((a, p) => a + p.jami, 0);
+        mah.forEach(sm => { const m = db.mahsulotlar.find(x => x.id === sm.id); if (m && m.miq) m.miq = Math.max(0, Number(m.miq) - sm.q); });
+        db.sessiyalar.push({ id: uid(), sana: new Date().toISOString(), sId: s.id, sR: s.r, sNomi: s.nomi, sTuri: s.turi, bosh: s.bosh, daq: d, narx, sp, mah, mp, jami: sp, partiyalar, partJami, umumiyJami: partJami + sp + mp, tolov: 'tolangan' });
+        s.bosh = null; s.mah = []; s.partiyalar = [];
+      });
+      dbSave(); renderStollar(); toast(band.length + ' ta yopildi', 'acc');
+    }
+
+    // ===== MAH STOL =====
+    function mahStolOch(id) {
+      const s = db.stollar.find(x => x.id === id); if (!s) return;
+      document.getElementById('mahStolT').textContent = '🥤 ' + nomi(s);
+      const stMah = s.mah || [];
+      let html = '';
+      if (stMah.length) {
+        html += '<div style="margin-bottom:12px;padding:12px;background:var(--s2);border-radius:10px;border:1px solid var(--b);">'
+          + '<div style="font-size:11px;color:var(--t2);font-weight:700;margin-bottom:8px;letter-spacing:1px;text-transform:uppercase;">Qabul qilingan:</div>'
+          + stMah.map(m => '<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--b);">'
+            + '<div><b style="font-size:14px;color:#fff;">' + m.nm + '</b> <span style="color:var(--t2);font-size:12px;">× ' + m.q + ' = ' + som(m.n * m.q) + '</span></div>'
+            + '<button class="btn btn-sm btn-ghost-red" onclick="mahStolOlib(\'' + id + '\',\'' + m.id + '\')">−</button></div>').join('')
+          + '<div style="text-align:right;font-size:14px;color:#4ade80;font-weight:800;margin-top:8px;">Jami: ' + som(stMah.reduce((a, m) => a + m.n * m.q, 0)) + '</div></div>';
+      }
+      html += '<div style="font-size:11px;color:var(--t2);font-weight:700;margin-bottom:8px;letter-spacing:1px;text-transform:uppercase;">+ Qo\'shish:</div>'
+        + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">';
+      db.mahsulotlar.forEach(m => {
+        html += '<button class="btn" style="background:var(--s2);color:#fff;flex-direction:column;align-items:flex-start;gap:3px;padding:12px;border:1px solid var(--b);" onclick="mahStolQosh(\'' + id + '\',\'' + m.id + '\')">'
+          + '<span style="font-size:13px;font-weight:700;">' + m.nomi + '</span>'
+          + '<span style="color:var(--acc-light);font-size:12px;">' + Number(m.narxi).toLocaleString() + ' so\'m</span></button>';
+      });
+      if (!db.mahsulotlar.length) html += '<div style="color:var(--t2);font-size:12px;grid-column:1/-1;">Mahsulotlar bo\'limidan qo\'shing</div>';
+      html += '</div><div style="margin-top:14px;border-top:1px solid var(--b);padding-top:12px;">'
+        + '<button class="btn btn-acc btn-full btn-lg" onclick="mYop(\'mahStolM\')">✓ Yopish</button></div>';
+      document.getElementById('mahStolC').innerHTML = html;
+      mOch('mahStolM');
+    }
+    function mahStolQosh(sId, mId) {
+      const s = db.stollar.find(x => x.id === sId), m = db.mahsulotlar.find(x => x.id === mId); if (!s || !m) return;
+      s.mah = s.mah || [];
+      const ex = s.mah.find(x => x.id === mId);
+      if (ex) {
+        ex.q++;
+      } else {
+        s.mah.push({ id: m.id, nm: m.nomi, n: m.narxi, q: 1, vaqt: new Date().toISOString() });
+      }
+      dbSave(); mahStolOch(sId); renderStollar();
+    }
+    function mahStolOlib(sId, mId) {
+      const s = db.stollar.find(x => x.id === sId); if (!s) return;
+      const ex = (s.mah || []).find(x => x.id === mId);
+      if (ex) { ex.q--; if (ex.q <= 0) s.mah = s.mah.filter(x => x.id !== mId); }
+      dbSave(); mahStolOch(sId); renderStollar();
+    }
+
+    // ===== REZERV =====
+    function rezervOch(id) {
+      const s = db.stollar.find(x => x.id === id); if (!s) return;
+      document.getElementById('rezervT').textContent = '📅 ' + nomi(s) + ' — Band qilish';
+      document.getElementById('rId').value = id;
+      document.getElementById('rVaqt').value = s.rez?.vaqt || '';
+      document.getElementById('rKim').value = s.rez?.kim || '';
+      document.getElementById('rIzoh').value = s.rez?.izoh || '';
+      document.getElementById('rBekorBtn').style.display = s.rez?.vaqt ? 'inline-flex' : 'none';
+      mOch('rezervM');
+    }
+    function rezervSaqla() {
+      const id = document.getElementById('rId').value, v = document.getElementById('rVaqt').value;
+      if (!v) { alert('Soatni kiriting!'); return; }
+      const s = db.stollar.find(x => x.id === id); if (!s) return;
+      s.rez = { vaqt: v, kim: document.getElementById('rKim').value, izoh: document.getElementById('rIzoh').value };
+      dbSave(); mYop('rezervM'); renderStollar();
+      toast('📅 ' + nomi(s) + ' ' + v + ' ga band', 'blue');
+    }
+    function rezervBekor() {
+      const s = db.stollar.find(x => x.id === document.getElementById('rId').value); if (!s) return;
+      s.rez = null; dbSave(); mYop('rezervM'); renderStollar(); toast('Rezerv bekor', 'red');
+    }
+
+    // ===== STOL NOM TAHRIRLASH =====
+    function stolNomOch(id) {
+      const s = db.stollar.find(x => x.id === id); if (!s) return;
+      document.getElementById('stolNomT').textContent = '✏️ ' + (s.nomi || ('Stol ' + s.r)) + ' nomini o\'zgartirish';
+      document.getElementById('snNom').value = s.nomi || '';
+      document.getElementById('snId').value = id;
+      mOch('stolNomM');
+    }
+    function stolNomSaqla() {
+      const id = document.getElementById('snId').value;
+      const nom = document.getElementById('snNom').value.trim();
+      const s = db.stollar.find(x => x.id === id); if (!s) return;
+      s.nomi = nom;
+      dbSave(); mYop('stolNomM'); renderStollar(); renderSoz();
+      toast('✅ Nom o\'zgartirildi', 'green');
+    }
+
+    // ===== STOL QOSH/OCHIR =====
+    function stolQoshModal() { const inp = document.getElementById('qoshNarx'); if (inp) inp.value = kunRejim ? 30000 : 40000; mOch('stolQoshM'); }
+    function stolQosh() {
+      const n2 = document.getElementById('qoshNomi').value.trim();
+      const turi = document.getElementById('qoshTuri').value;
+      const narx = Number(document.getElementById('qoshNarx').value) || 40000;
+      const r = db.stollar.length + 1;
+      db.stollar.push({ id: uid(), r, nomi: n2, turi, narx, bosh: null, mah: [], partiyalar: [], rez: null });
+      dbSave(); mYop('stolQoshM'); renderStollar(); renderSoz();
+      toast((turi === 'kabina' ? '🚪 Kabina' : '🎱 Stol') + ' qo\'shildi', 'green');
+    }
+    function stolOchir() {
+      if (!db.stollar.length) { toast('Stol yo\'q', 'red'); return; }
+      const ox = db.stollar[db.stollar.length - 1];
+      if (ox.bosh) { toast('Avval stolni yoping!', 'red'); return; }
+      if (!confirm(nomi(ox) + ' o\'chirilsinmi?')) return;
+      db.stollar.pop(); dbSave(); renderStollar(); renderSoz(); toast('Olib tashlandi', 'red');
+    }
+
+    // ===== MAHSULOTLAR =====
+    function renderMah() {
+      const adminBtns = userRole === 'admin'
+        ? '<button class="btn btn-sm btn-ghost" onclick="mahTahrir(\'' + '{ID}' + '\')">✏️</button>'
+        + '<button class="btn btn-sm btn-ghost-red" onclick="mahOchir(\'' + '{ID}' + '\')">🗑</button>'
+        : '';
+      document.getElementById('mahTbody').innerHTML = db.mahsulotlar.length
+        ? db.mahsulotlar.map(m => '<tr>'
+          + '<td><b style="color:#fff;">' + m.nomi + '</b></td>'
+          + '<td style="color:#60a5fa;">' + Number(m.tanNarxi || 0).toLocaleString() + ' so\'m</td>'
+          + '<td style="color:var(--acc-light);">' + Number(m.narxi).toLocaleString() + ' so\'m</td>'
+          + '<td>' + (m.miq !== undefined && m.miq !== '' ? '<b style="color:#fff;">' + m.miq + '</b> dona' : '—') + '</td>'
+          + '<td style="display:flex;gap:5px;">' + adminBtns.replace(/\{ID\}/g, m.id) + '</td></tr>').join('')
+        : '<tr><td colspan="5" style="text-align:center;color:var(--t2);padding:20px;">Mahsulot yo\'q</td></tr>';
+    }
+    function mahModalOch() {
+      ['mNomi', 'mTanNarxi', 'mNarxi', 'mMiq', 'mEid'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('mahT').textContent = '🥤 Qo\'shish'; mOch('mahM');
+    }
+    function mahTahrir(id) {
+      const m = db.mahsulotlar.find(x => x.id === id); if (!m) return;
+      document.getElementById('mNomi').value = m.nomi;
+      document.getElementById('mTanNarxi').value = m.tanNarxi || 0;
+      document.getElementById('mNarxi').value = m.narxi;
+      document.getElementById('mMiq').value = m.miq || ''; document.getElementById('mEid').value = id;
+      document.getElementById('mahT').textContent = '✏️ Tahrirlash'; mOch('mahM');
+    }
+    function mahSaqla() {
+      const n2 = document.getElementById('mNomi').value.trim();
+      const tanNarx = document.getElementById('mTanNarxi').value;
+      const sotishNarx = document.getElementById('mNarxi').value;
+      if (!n2 || !sotishNarx) { alert('Nomi va sotish narxini kiriting!'); return; }
+      const eid = document.getElementById('mEid').value;
+      const obj = {
+        id: eid || uid(),
+        nomi: n2,
+        tanNarxi: Number(tanNarx) || 0,
+        narxi: Number(sotishNarx),
+        miq: document.getElementById('mMiq').value
+      };
+      if (eid) { const i = db.mahsulotlar.findIndex(x => x.id === eid); db.mahsulotlar[i] = obj; }
+      else db.mahsulotlar.push(obj);
+      dbSave(); mYop('mahM'); renderMah(); toast('✅ Saqlandi!', 'green');
+    }
+    function mahOchir(id) {
+      if (!confirm('O\'chirilsinmi?')) return;
+      db.mahsulotlar = db.mahsulotlar.filter(x => x.id !== id); dbSave(); renderMah();
+    }
+
+    // ===== QARZLAR =====
+    function renderQarz() {
+      if (!db.qarzlar) db.qarzlar = [];
+      const list = db.qarzlar.filter(q => !q.tolandi);
+      const jami = list.reduce((a, q) => a + (q.summa || 0), 0);
+      document.getElementById('qarzJami').textContent = som(jami);
+      document.getElementById('qarzSoni').textContent = list.length ? list.length + ' nafar qarzdor' : 'Qarz yo\'q';
+
+      if (!list.length) {
+        document.getElementById('qarzRoyxat').innerHTML = '<div style="text-align:center;color:var(--t2);padding:40px 20px;font-size:14px;">💸 Hali qarz yo\'q</div>';
+        return;
+      }
+      document.getElementById('qarzRoyxat').innerHTML = list.map(q => '<div class="qarz-item">'
+        + '<div class="qarz-info">'
+        + '<div class="qarz-nomi">👤 ' + q.nomi + '</div>'
+        + (q.tel ? '<div class="qarz-tel">📞 ' + q.tel + '</div>' : '')
+        + (q.izoh ? '<div style="font-size:11px;color:var(--t2);margin-top:2px;">' + q.izoh + '</div>' : '')
+        + '<div style="font-size:10px;color:var(--t3);margin-top:4px;">' + new Date(q.sana).toLocaleDateString('uz-UZ') + '</div>'
+        + '</div>'
+        + '<div style="text-align:right;">'
+        + '<div class="qarz-summa">' + som(q.summa) + '</div>'
+        + '<div class="qarz-actions" style="margin-top:8px;">'
+        + '<button class="btn btn-sm btn-ghost" onclick="qarzTahrir(\'' + q.id + '\')">✏️</button>'
+        + '<button class="btn btn-sm btn-green" onclick="qarzTolandi(\'' + q.id + '\')">✅</button>'
+        + '<button class="btn btn-sm btn-ghost-red" onclick="qarzOchir(\'' + q.id + '\')">🗑</button>'
+        + '</div></div>'
+        + '</div>').join('');
+    }
+
+    function qarzQoshModal() {
+      ['qNomi', 'qTel', 'qSumma', 'qIzoh', 'qEid'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('qarzMT').textContent = '💸 Qarz qo\'shish';
+      mOch('qarzM');
+    }
+    function qarzTahrir(id) {
+      const q = db.qarzlar.find(x => x.id === id); if (!q) return;
+      document.getElementById('qNomi').value = q.nomi;
+      document.getElementById('qTel').value = q.tel || '';
+      document.getElementById('qSumma').value = q.summa;
+      document.getElementById('qIzoh').value = q.izoh || '';
+      document.getElementById('qEid').value = id;
+      document.getElementById('qarzMT').textContent = '✏️ Tahrirlash';
+      mOch('qarzM');
+    }
+    function qarzSaqla() {
+      const n = document.getElementById('qNomi').value.trim();
+      const sm = Number(document.getElementById('qSumma').value);
+      if (!n || !sm) { alert('Ism va summani kiriting!'); return; }
+      const eid = document.getElementById('qEid').value;
+      const obj = {
+        id: eid || uid(), nomi: n, tel: document.getElementById('qTel').value,
+        summa: sm, izoh: document.getElementById('qIzoh').value,
+        sana: new Date().toISOString(), tolandi: false
+      };
+      if (!db.qarzlar) db.qarzlar = [];
+      if (eid) { const i = db.qarzlar.findIndex(x => x.id === eid); db.qarzlar[i] = obj; }
+      else db.qarzlar.push(obj);
+      dbSave(); mYop('qarzM'); renderQarz(); toast('💸 Qarz saqlandi!', 'red');
+    }
+    function qarzTolandi(id) {
+      const q = db.qarzlar.find(x => x.id === id); if (!q) return;
+      if (!confirm(q.nomi + ' — ' + som(q.summa) + ' to\'landi deb belgilansinmi?')) return;
+      q.tolandi = true; q.tolanganSana = new Date().toISOString();
+      dbSave(); renderQarz(); toast('✅ Qarz yopildi: ' + q.nomi, 'green');
+    }
+    function qarzOchir(id) {
+      if (!confirm('Qarz o\'chirilsinmi?')) return;
+      db.qarzlar = db.qarzlar.filter(x => x.id !== id); dbSave(); renderQarz();
+    }
+
+    // ===== HISOBOT =====
+    let activePeriod = 'bugun';
+    function setPeriod(p, btn) {
+      activePeriod = p;
+      document.querySelectorAll('.pb').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active'); renderHisobot(p);
+    }
+    function renderHisobot(p) {
+      const now = new Date(); let start;
+      if (p === 'bugun') start = new Date(now.toDateString());
+      else if (p === 'hafta') { start = new Date(now); start.setDate(now.getDate() - 7); }
+      else { start = new Date(now.getFullYear(), now.getMonth(), 1); }
+      const list = db.sessiyalar.filter(s => new Date(s.sana) >= start);
+      const stolPul = list.reduce((a, s) => a + (s.sp || 0) + (s.partJami || 0), 0);
+      const jami = list.reduce((a, s) => a + (s.umumiyJami || s.jami || 0), 0);
+      const mahCount = {};
+      list.forEach(sess => {
+        (sess.mah || []).forEach(m => { if (!mahCount[m.nm]) mahCount[m.nm] = { qty: 0, sum: 0 }; mahCount[m.nm].qty += m.q; mahCount[m.nm].sum += m.n * m.q; });
+        (sess.partiyalar || []).forEach(par => { (par.mah || []).forEach(m => { if (!mahCount[m.nm]) mahCount[m.nm] = { qty: 0, sum: 0 }; mahCount[m.nm].qty += m.q; mahCount[m.nm].sum += m.n * m.q; }); });
+      });
+      const mahList = Object.entries(mahCount).sort((a, b) => b[1].sum - a[1].sum);
+      const mahPulTotal = mahList.reduce((a, [, v]) => a + v.sum, 0);
+      document.getElementById('hJami').textContent = som(jami);
+      document.getElementById('hStol').textContent = som(stolPul);
+      document.getElementById('hMah').textContent = som(mahPulTotal);
+      document.getElementById('hMahRoyxat').innerHTML = mahList.length
+        ? mahList.map(([nm, v]) => '<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--b);">'
+          + '<div><div style="font-size:14px;font-weight:700;color:#fff;">' + nm + '</div>'
+          + '<div style="font-size:11px;color:var(--t2);margin-top:2px;">' + v.qty + ' dona</div></div>'
+          + '<div style="font-family:\'Rajdhani\',sans-serif;font-size:17px;font-weight:700;color:#4ade80;">' + som(v.sum) + '</div>'
+          + '</div>').join('')
+        : '<div style="color:var(--t2);font-size:13px;padding:8px 0;">Hali mahsulot sotilmagan</div>';
+      const sc = {};
+      db.stollar.forEach(s => { sc[s.id] = { r: s.r, nomi: s.nomi, turi: s.turi, stolPul: 0, sess: 0 }; });
+      list.forEach(s => {
+        if (!sc[s.sId]) sc[s.sId] = { r: s.sR, nomi: s.sNomi, turi: s.sTuri, stolPul: 0, sess: 0 };
+        sc[s.sId].stolPul += (s.umumiyJami || s.jami || 0); sc[s.sId].sess++;
+      });
+      const stolList = Object.values(sc).sort((a, b) => b.stolPul - a.stolPul);
+      document.getElementById('hStolStat').innerHTML = stolList.length
+        ? stolList.map(x => '<div class="stol-stat-item">'
+          + '<div class="ssi-left">'
+          + '<div class="ssi-num">' + x.r + '</div>'
+          + '<div><div class="ssi-name">' + (x.nomi || ((x.turi === 'kabina' ? 'Kabina ' : 'Stol ') + x.r)) + '</div>'
+          + '<div class="ssi-type">' + (x.turi === 'kabina' ? '🚪 Kabina' : '🎱 Stol') + '</div></div>'
+          + '</div>'
+          + '<div class="ssi-right">'
+          + '<div class="ssi-sum">' + som(x.stolPul) + '</div>'
+          + '<div class="ssi-sess">' + x.sess + ' partiya</div>'
+          + '</div></div>').join('')
+        : '<div style="color:var(--t2);font-size:13px;text-align:center;padding:12px;">Partiya yo\'q</div>';
+    }
+
+    // ===== SOZLAMALAR =====
+    function renderSoz() {
+      // Rejim kartasini yangilash
+      const rKartaNom = document.getElementById('rejimKartaNom');
+      const rKartaNarx = document.getElementById('rejimKartaNarx');
+      if (rKartaNom) { rKartaNom.textContent = kunRejim ? '☀️ Kunduzgi rejim' : '🌙 Kechki rejim'; rKartaNom.style.color = kunRejim ? '#c9a84c' : '#60a5fa'; }
+      if (rKartaNarx) rKartaNarx.textContent = 'Stol narxi: ' + (kunRejim ? '30 000' : '40 000') + ' so\'m/soat';
+
+      // Hozirgi parollarni ko'rsatish
+      const adminParolEl = document.getElementById('currentAdminParol');
+      const ishchiParolEl = document.getElementById('currentIshchiParol');
+      if (adminParolEl) adminParolEl.textContent = db.soz.adminParol || '3039';
+      if (ishchiParolEl) ishchiParolEl.textContent = db.soz.ishchiParol || '1234';
+
+      let html = '';
+      db.stollar.forEach(s => {
+        html += '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;padding:12px;background:var(--s2);border-radius:10px;border:1px solid var(--b);">'
+          + '<div style="font-family:\'Bebas Neue\',sans-serif;font-size:28px;color:var(--text);min-width:32px;line-height:1;">' + s.r + '</div>'
+          + '<div style="flex:1;">'
+          + '<div style="font-size:13px;font-weight:700;margin-bottom:5px;color:var(--text);">' + nomi(s) + '<span style="font-size:11px;color:var(--t2);margin-left:6px;">' + (s.turi === 'kabina' ? '🚪' : '🎱') + '</span></div>'
+          + '<input class="fi" id="snarx_' + s.id + '" type="number" value="' + (s.narx || (kunRejim ? 30000 : 40000)) + '" style="font-size:14px;">'
+          + '<div style="font-size:10px;color:var(--t2);margin-top:3px;">' + Math.round((s.narx || (kunRejim ? 30000 : 40000)) / 60).toLocaleString() + ' so\'m / daqiqa</div>'
+          + '</div>'
+          + '<button class="btn btn-acc btn-sm" onclick="stolNarxSaqla(\'' + s.id + '\')">✅</button></div>';
+      });
+      if (!html) html = '<div style="color:var(--t2);font-size:13px;">Stol yo\'q.</div>';
+      document.getElementById('stolNarxList').innerHTML = html;
+      document.getElementById('stolSoniN').textContent = db.stollar.length;
+    }
+    function stolNarxSaqla(id) {
+      const val = Number(document.getElementById('snarx_' + id).value);
+      if (!val || val < 0) { alert('Narxni kiriting!'); return; }
+      const s = db.stollar.find(x => x.id === id); if (!s) return;
+      s.narx = val; dbSave(); renderSoz(); toast('✅ Narx saqlandi!', 'green');
+    }
+    function hammaTozala() {
+      if (!confirm('BARCHA ma\'lumotlar o\'chirilsinmi?\n\n• Sessiyalar (hisobot)\n• Mahsulotlar\n• Qarzlar\n\nBu amalni bekor qilib bo\'lmaydi!')) return;
+      db.sessiyalar = []; db.mahsulotlar = []; db.qarzlar = [];
+      dbSave(); renderHisobot(activePeriod); renderMah(); renderQarz();
+      toast('🗑️ Barcha ma\'lumotlar tozalandi', 'red');
+    }
+    function tarixOchir() {
+      if (!confirm('Barcha sessiya tarixi o\'chirilsinmi?')) return;
+      db.sessiyalar = []; dbSave(); renderHisobot(activePeriod); toast('Tarix tozalandi', 'red');
+    }
+    function hisobotTozala() {
+      if (!confirm('Barcha hisobot ma\'lumotlari (sessiyalar) o\'chirilsinmi? Bu amalni bekor qilib bo\'lmaydi!')) return;
+      db.sessiyalar = []; dbSave(); renderHisobot(activePeriod); toast('📊 Hisobotlar tozalandi', 'red');
+    }
+    function mahsulotlarTozala() {
+      if (!confirm('Barcha mahsulotlar ro\'yxati o\'chirilsinmi? Bu amalni bekor qilib bo\'lmaydi!')) return;
+      db.mahsulotlar = []; dbSave(); renderMah(); toast('🥤 Mahsulotlar tozalandi', 'red');
+    }
+    function qarzlarTozala() {
+      if (!confirm('Barcha qarzlar ro\'yxati o\'chirilsinmi? Bu amalni bekor qilib bo\'lmaydi!')) return;
+      db.qarzlar = []; dbSave(); renderQarz(); toast('💸 Qarzlar tozalandi', 'red');
+    }
+    // ===== PAROL O'ZGARTIRISH =====
+    function adminParolOzgartir() {
+      const yp = document.getElementById('adminYangiParol').value.trim();
+      const tp = document.getElementById('adminTasdiqParol').value.trim();
+      if (!yp) { alert('Yangi parolni kiriting!'); return; }
+      if (yp.length < 4) { alert('Parol kamida 4 ta belgidan iborat bo\'lishi kerak!'); return; }
+      if (yp !== tp) { alert('Parollar mos kelmadi!'); return; }
+      db.soz.adminParol = yp; dbSave();
+      document.getElementById('adminYangiParol').value = '';
+      document.getElementById('adminTasdiqParol').value = '';
+      document.getElementById('currentAdminParol').textContent = yp;
+      toast('✅ Admin paroli o\'zgartirildi!', 'green');
+    }
+
+    function ishchiParolOzgartir() {
+      const yp = document.getElementById('ishchiYangiParol').value.trim();
+      const tp = document.getElementById('ishchiTasdiqParol').value.trim();
+      if (!yp) { alert('Yangi parolni kiriting!'); return; }
+      if (yp.length < 4) { alert('Parol kamida 4 ta belgidan iborat bo\'lishi kerak!'); return; }
+      if (yp !== tp) { alert('Parollar mos kelmadi!'); return; }
+      db.soz.ishchiParol = yp; dbSave();
+      document.getElementById('ishchiYangiParol').value = '';
+      document.getElementById('ishchiTasdiqParol').value = '';
+      document.getElementById('currentIshchiParol').textContent = yp;
+      toast('✅ Ishchi paroli o\'zgartirildi!', 'blue');
+    }
+
+    // ===== EKSPORT =====
+    function eksportHavola() {
+      const str = JSON.stringify(db);
+      const encoded = btoa(unescape(encodeURIComponent(str)));
+      const url = location.href.split('#')[0] + '#data=' + encoded;
+      document.getElementById('eksportHavolaTxt').value = url;
+      document.getElementById('eksportHavolaDiv').style.display = 'block';
+      toast('🔗 Havola tayyor!', 'blue');
+    }
+    function havolaNusxa() {
+      const txt = document.getElementById('eksportHavolaTxt');
+      txt.select(); txt.setSelectionRange(0, 99999);
+      try { document.execCommand('copy'); toast('📋 Nusxalandi!', 'green'); }
+      catch (e) { toast('Nusxalab oling', 'blue'); }
+    }
+    function importHashData() {
+      try {
+        const hash = location.hash;
+        if (hash && hash.startsWith('#data=')) {
+          const encoded = hash.slice(6);
+          const str = decodeURIComponent(escape(atob(encoded)));
+          const parsed = JSON.parse(str);
+          if (parsed && parsed.stollar) { db = parsed; dbSave(); history.replaceState(null, '', location.pathname); toast('✅ Ma\'lumotlar ko\'chirildi!', 'green'); }
+        }
+      } catch (e) { }
+    }
+
+    // ===== REJIM (KUNDUZ/KECHA) =====
+    // Interfeys har doim TUNGI (qorong'i) — faqat narxlar va badge o'zgaradi
+    // Kunduzgi: 40 000 so'm/soat | Kechki: 30 000 so'm/soat
+    let kunRejim = false;
+    function rejimAlmashtir() {
+      kunRejim = !kunRejim;
+      db.soz = db.soz || {};
+      db.soz.kunRejim = kunRejim;
+      rejimQollan();
+      // Barcha stollar narxini yangilash
+      const yangiNarx = kunRejim ? 30000 : 40000;
+      db.stollar.forEach(s => { s.narx = yangiNarx; });
+      dbSave();
+      renderStollar();
+      if (document.getElementById('page-sozlamalar').classList.contains('active')) renderSoz();
+      toast((kunRejim ? '☀️ Kunduzgi rejim' : '🌙 Kechki rejim') + ' — ' + (kunRejim ? '30 000' : '40 000') + ' so\'m/soat', 'acc');
+    }
+    function rejimQollan() {
+      const ikon = document.getElementById('rejimIkon');
+      const nom = document.getElementById('rejimNom');
+      const btn = document.getElementById('rejimBtn');
+      // Interfeys o'zgarmaydi — faqat badge yangilanadi
+      if (kunRejim) {
+        if (ikon) ikon.textContent = '☀️';
+        if (nom) nom.textContent = 'Kunduz';
+        if (btn) { btn.title = 'Kechki rejimga o\'tish'; btn.style.borderColor = 'rgba(201,168,76,0.5)'; btn.style.background = 'rgba(201,168,76,0.15)'; btn.style.color = '#c9a84c'; }
+      } else {
+        if (ikon) ikon.textContent = '🌙';
+        if (nom) nom.textContent = 'Kecha';
+        if (btn) { btn.title = 'Kunduzgi rejimga o\'tish'; btn.style.borderColor = 'rgba(96,165,250,0.4)'; btn.style.background = 'rgba(96,165,250,0.08)'; btn.style.color = '#60a5fa'; }
+      }
+    }
+
+    // ===== HISOBOT SAQLASH =====
+    function hisobotSaqla() {
+      var now = new Date();
+      var p = activePeriod;
+      var periodNomi = 'Bugungi';
+      var start;
+      if (p === 'bugun') { start = new Date(now.toDateString()); periodNomi = 'Bugungi'; }
+      else if (p === 'hafta') { start = new Date(now); start.setDate(now.getDate() - 7); periodNomi = 'Haftalik'; }
+      else { start = new Date(now.getFullYear(), now.getMonth(), 1); periodNomi = 'Oylik'; }
+
+      var list = db.sessiyalar.filter(function (s) { return new Date(s.sana) >= start; });
+      var stolPul = list.reduce(function (a, s) { return a + (s.sp || 0) + (s.partJami || 0); }, 0);
+      var jami = list.reduce(function (a, s) { return a + (s.umumiyJami || s.jami || 0); }, 0);
+      var mahCount = {};
+      list.forEach(function (sess) {
+        (sess.mah || []).forEach(function (m) { if (!mahCount[m.nm]) mahCount[m.nm] = { qty: 0, sum: 0 }; mahCount[m.nm].qty += m.q; mahCount[m.nm].sum += m.n * m.q; });
+        (sess.partiyalar || []).forEach(function (par) { (par.mah || []).forEach(function (m) { if (!mahCount[m.nm]) mahCount[m.nm] = { qty: 0, sum: 0 }; mahCount[m.nm].qty += m.q; mahCount[m.nm].sum += m.n * m.q; }); });
+      });
+      var mahList = Object.entries(mahCount).sort(function (a, b) { return b[1].sum - a[1].sum; });
+      var mahPul = mahList.reduce(function (a, kv) { return a + kv[1].sum; }, 0);
+
+      var sc = {};
+      db.stollar.forEach(function (s) { sc[s.id] = { r: s.r, nom: nomi(s), turi: s.turi, pul: 0, sess: 0 }; });
+      list.forEach(function (s) {
+        if (!sc[s.sId]) sc[s.sId] = { r: s.sR, nom: s.sNomi || 'Stol', turi: s.sTuri, pul: 0, sess: 0 };
+        sc[s.sId].pul += (s.umumiyJami || s.jami || 0); sc[s.sId].sess++;
+      });
+      var stolList = Object.values(sc).sort(function (a, b) { return b.pul - a.pul; });
+
+      var sana = now.toLocaleDateString('uz-UZ', { year: 'numeric', month: 'long', day: 'numeric' });
+      var vaqt = now.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' });
+      var rejimNomi = kunRejim ? 'Kunduzgi (30 000 so\'m/soat)' : 'Kechki (40 000 so\'m/soat)';
+      var dateStr = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+      var timeStr = pad(now.getHours()) + '-' + pad(now.getMinutes());
+      var fileName = 'BiliardPro_' + periodNomi + '_' + dateStr + '_' + timeStr + '.txt';
+
+      var txt = '';
+      txt += '====================================\n';
+      txt += '      BILIARD PRO — HISOBOT\n';
+      txt += '====================================\n';
+      txt += periodNomi + ' hisobot\n';
+      txt += 'Sana: ' + sana + '\n';
+      txt += 'Vaqt: ' + vaqt + '\n';
+      txt += 'Rejim: ' + rejimNomi + '\n';
+      txt += '====================================\n\n';
+      txt += 'MOLIYAVIY KO\'RSATKICHLAR\n';
+      txt += '------------------------------------\n';
+      txt += 'Umumiy tushum:   ' + jami.toLocaleString() + ' so\'m\n';
+      txt += 'Stol daromadi:   ' + stolPul.toLocaleString() + ' so\'m\n';
+      txt += 'Mahsulot:        ' + mahPul.toLocaleString() + ' so\'m\n';
+      txt += 'Sessiya soni:    ' + list.length + ' ta\n\n';
+      if (stolList.length) {
+        txt += 'STOL STATISTIKASI\n';
+        txt += '------------------------------------\n';
+        stolList.forEach(function (x) {
+          txt += x.r + '. ' + (x.nom || 'Stol') + (x.turi === 'kabina' ? ' (Kabina)' : '') + '\n';
+          txt += '   Partiya: ' + x.sess + ' ta | Daromad: ' + x.pul.toLocaleString() + ' so\'m\n';
+        });
+        txt += '\n';
+      }
+      if (mahList.length) {
+        txt += 'MAHSULOTLAR\n';
+        txt += '------------------------------------\n';
+        mahList.forEach(function (kv) {
+          txt += kv[0] + ': ' + kv[1].qty + ' dona — ' + kv[1].sum.toLocaleString() + ' so\'m\n';
+        });
+        txt += '\n';
+      }
+      txt += '====================================\n';
+      txt += 'Biliard Pro — RJ Boshqaruv Tizimi\n';
+      txt += '====================================\n';
+
+      // Saqlash: data URI usuli
+      try {
+        var a = document.createElement('a');
+        a.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(txt);
+        a.download = fileName;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { document.body.removeChild(a); }, 500);
+      } catch (err) { }
+
+      // Modal - faylni qaerdan topish
+      var mo = document.createElement('div');
+      mo.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;';
+      var box = document.createElement('div');
+      box.style.cssText = 'background:#0b1018;border:1.5px solid #c9a84c;border-radius:18px;padding:26px 22px;max-width:340px;width:100%;text-align:center;';
+      box.innerHTML = '<div style="font-size:44px;margin-bottom:10px;">&#x1F4BE;</div>'
+        + '<div style="font-family:Rajdhani,sans-serif;font-size:20px;font-weight:700;color:#fff;margin-bottom:10px;">Hisobot saqlandi!</div>'
+        + '<div style="font-size:12px;color:#c9a84c;font-weight:700;background:rgba(201,168,76,0.08);border:1px solid rgba(201,168,76,0.2);border-radius:8px;padding:8px 12px;margin-bottom:14px;word-break:break-all;">' + fileName + '</div>'
+        + '<div style="font-size:13px;color:#94a3b8;margin-bottom:16px;line-height:1.7;text-align:left;background:#0f1620;border-radius:10px;padding:12px;">'
+        + '<b style="color:#fff;">&#x1F4F1; Telefon:</b><br>&nbsp;&nbsp;Fayllar → Downloads<br><br>'
+        + '<b style="color:#fff;">&#x1F4BB; Kompyuter:</b><br>&nbsp;&nbsp;Yuklab olishlar papkasi'
+        + '</div>'
+        + '<button id="hModalClose" style="background:linear-gradient(135deg,#c9a84c,#a8881e);color:#000;border:none;border-radius:12px;padding:14px 0;font-size:15px;font-weight:800;cursor:pointer;width:100%;">Tushunarli ✓</button>';
+      mo.appendChild(box);
+      document.body.appendChild(mo);
+      document.getElementById('hModalClose').onclick = function () { document.body.removeChild(mo); };
+      mo.addEventListener('click', function (e) { if (e.target === mo) document.body.removeChild(mo); });
+    }
+
+    // ===== HISOBOT TXT YUKLAB OLISH =====
+    function hisobotYuklaTXT() {
+      hisobotSaqla(); // Mavjud funksiyani ishlatamiz
+    }
+
+    // ===== HISOBOT CSV YUKLAB OLISH =====
+    function hisobotYuklaCSV() {
+      var now = new Date();
+      var p = activePeriod;
+      var periodNomi = 'Bugungi';
+      var start;
+      if (p === 'bugun') { start = new Date(now.toDateString()); periodNomi = 'Bugungi'; }
+      else if (p === 'hafta') { start = new Date(now); start.setDate(now.getDate() - 7); periodNomi = 'Haftalik'; }
+      else { start = new Date(now.getFullYear(), now.getMonth(), 1); periodNomi = 'Oylik'; }
+
+      var list = db.sessiyalar.filter(function (s) { return new Date(s.sana) >= start; });
+
+      var dateStr = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+      var timeStr = pad(now.getHours()) + '-' + pad(now.getMinutes());
+      var fileName = 'BiliardPro_' + periodNomi + '_' + dateStr + '_' + timeStr + '.csv';
+
+      // CSV header
+      var csv = 'Stol,Turi,Boshlanish,Tugash,Davomiyligi (daq),Stol narxi,Mahsulot narxi,Jami\n';
+
+      // CSV data
+      list.forEach(function (s) {
+        var stol = s.sNomi || ('Stol ' + s.sR);
+        var turi = s.sTuri === 'kabina' ? 'Kabina' : 'Stol';
+        var bosh = new Date(s.sana).toLocaleString('uz-UZ');
+        var tug = s.tugash ? new Date(s.tugash).toLocaleString('uz-UZ') : '-';
+        var daq = s.daq || 0;
+        var stolNarx = s.sp || 0;
+        var mahNarx = s.mp || 0;
+        var jami = s.umumiyJami || s.jami || 0;
+
+        csv += '"' + stol + '","' + turi + '","' + bosh + '","' + tug + '",' + daq + ',' + stolNarx + ',' + mahNarx + ',' + jami + '\n';
+      });
+
+      // Yuklab olish
+      try {
+        var a = document.createElement('a');
+        a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+        a.download = fileName;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { document.body.removeChild(a); }, 500);
+        toast('📊 CSV fayl saqlandi!', 'green');
+      } catch (err) {
+        alert('Xatolik: ' + err.message);
+      }
+    }
+
+    // ===== INIT =====
+    async function init() {
+      // UserRole ni localStorage dan yuklash
+      userRole = localStorage.getItem('bp_userRole') || '';
+
+      // MongoDB'dan yuklashga harakat qilish
+      const mongoLoaded = await dbLoadFromMongo();
+      if (mongoLoaded) {
+        useMongoDB = true;
+        console.log('✅ MongoDB rejimi yoqildi');
+      } else {
+        // MongoDB ishlamasa, LocalStorage'dan yuklash
+        dbLoad();
+        console.log('ℹ️ LocalStorage rejimi');
+      }
+
+      importHashData();
+      if (!db.soz) db.soz = {};
+      if (!db.soz.adminParol) db.soz.adminParol = '3039';
+      if (!db.soz.ishchiParol) db.soz.ishchiParol = '1234';
+      // Rejimni yuklash
+      kunRejim = db.soz.kunRejim || false;
+      rejimQollan();
+      // Rejimga mos narxni barcha stollarga majburan qo'y (localStorage eski narxni saqlab qolmasin)
+      const defaultNarx = kunRejim ? 30000 : 40000;
+      if (db.stollar && db.stollar.length) {
+        db.stollar.forEach(s => { s.narx = defaultNarx; });
+      }
+      if (!db.stollar.length) {
+        for (let i = 1; i <= 5; i++)db.stollar.push({ id: uid(), r: i, nomi: '', turi: 'stol', narx: kunRejim ? 30000 : 40000, bosh: null, mah: [], partiyalar: [], rez: null });
+      }
+      db.stollar.forEach(s => {
+        if (!s.turi) s.turi = 'stol'; if (!s.narx) s.narx = kunRejim ? 30000 : 40000;
+        if (!s.partiyalar) s.partiyalar = []; if (!s.mah) s.mah = [];
+      });
+      if (!db.mahsulotlar.length) {
+        db.mahsulotlar = [
+          { id: uid(), nomi: 'Kola 1L', tanNarxi: 6000, narxi: 8000, miq: 20 },
+          { id: uid(), nomi: 'Pepsi 1L', tanNarxi: 6000, narxi: 8000, miq: 20 },
+          { id: uid(), nomi: 'Suv 0.5L', tanNarxi: 2000, narxi: 3000, miq: 30 },
+          { id: uid(), nomi: 'Choy', tanNarxi: 3000, narxi: 5000, miq: 50 },
+        ];
+      }
+      if (!db.qarzlar) db.qarzlar = [];
+      dbSave();
+
+      // Agar userRole mavjud bo'lsa, login screenni yashirish va initApp ni chaqirish
+      if (userRole) {
+        const ls = document.getElementById('loginScreen');
+        if (ls) { ls.style.display = 'none'; ls.style.pointerEvents = 'none'; }
+        initApp();
+      } else {
+        renderStollar();
+      }
+    }
+
+    // Role asosida sahifalarni ko'rsatish/yashirish
+    function initApp() {
+      // Role badge va chiqish tugmasini ko'rsatish
+      const badge = document.getElementById('roleBadge');
+      const chiqishBtn = document.getElementById('chiqishBtn');
+      if (badge) {
+        badge.style.display = 'block';
+        if (userRole === 'admin') {
+          badge.textContent = '👑 ADMIN';
+          badge.style.background = 'rgba(201,168,76,0.15)';
+          badge.style.color = 'var(--acc)';
+          badge.style.border = '1px solid rgba(201,168,76,0.3)';
+        } else {
+          badge.textContent = '👷 ISHCHI';
+          badge.style.background = 'rgba(96,165,250,0.12)';
+          badge.style.color = '#60a5fa';
+          badge.style.border = '1px solid rgba(96,165,250,0.25)';
+        }
+      }
+      if (chiqishBtn) {
+        chiqishBtn.style.display = 'flex';
+      }
+
+      if (userRole === 'ishchi') {
+        // Ishchi uchun: Stollar, Mahsulotlar, Qarzlar (Hisobot va Sozlamalar yo'q)
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const txt = btn.textContent.toLowerCase();
+          // Faqat Hisobot va Sozlamalarni yashirish
+          if (txt.includes('hisobot') || txt.includes('sozlamalar')) {
+            btn.style.display = 'none';
+          }
+        });
+        // FAQAT Mahsulotlar sahifasida qo'shish/o'chirish tugmalarini yashirish
+        const mahBtn = document.querySelector('[onclick="mahModalOch()"]');
+        if (mahBtn) mahBtn.style.display = 'none';
+        // STOL va QARZ - Ishchi to'liq boshqaradi
+      }
+      renderStollar();
+      renderMah();
+    }
+
+    // Chiqish funksiyasi
+    function chiqish() {
+      if (confirm('Tizimdan chiqmoqchimisiz?')) {
+        localStorage.removeItem('bp_userRole');
+        userRole = '';
+        location.reload();
+      }
+    }
+
+    // DOM tayyor bo'lganda ishga tushur
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  </script>
+</body>
+
+</html>
