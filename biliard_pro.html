@@ -12,26 +12,18 @@
   <!-- LOGIN FUNKSIYASI — Admin va Ishchi -->
   <script>
     let userRole = ''; // 'admin' yoki 'ishchi'
+
+    // Login funksiyasi - init() dan keyin ishlaydi
     function loginKir() {
       var inp = document.getElementById('loginParol');
       var p = inp ? inp.value.trim() : '';
-      var adminParol = '', ishchiParol = '';
-      try {
-        var raw = localStorage.getItem('bp_v7') || localStorage.getItem('bp_v7b');
-        if (raw) {
-          var d = JSON.parse(raw);
-          if (d && d.soz) {
-            adminParol = d.soz.adminParol || '';
-            ishchiParol = d.soz.ishchiParol || '';
-          }
-        }
-      } catch (e) { }
-      adminParol = adminParol || '3039';
-      ishchiParol = ishchiParol || '1234';
+
+      // Default parollar
+      var adminParol = '3039';
+      var ishchiParol = '1234';
 
       if (p === adminParol) {
         userRole = 'admin';
-        localStorage.setItem('bp_userRole', 'admin');
         var ls = document.getElementById('loginScreen');
         ls.style.display = 'none'; ls.style.pointerEvents = 'none';
         document.getElementById('loginXato').style.display = 'none';
@@ -40,7 +32,6 @@
         if (typeof initApp === 'function') initApp();
       } else if (p === ishchiParol) {
         userRole = 'ishchi';
-        localStorage.setItem('bp_userRole', 'ishchi');
         var ls = document.getElementById('loginScreen');
         ls.style.display = 'none'; ls.style.pointerEvents = 'none';
         document.getElementById('loginXato').style.display = 'none';
@@ -460,9 +451,9 @@
       background: rgba(0, 0, 0, 0.88);
       z-index: 1000;
       display: none;
-      align-items: flex-end;
+      align-items: center;
       justify-content: center;
-      padding: 0;
+      padding: 20px;
     }
 
     .ov.open {
@@ -472,20 +463,32 @@
     .modal {
       background: var(--s);
       border: 1px solid var(--b);
-      border-radius: 20px 20px 0 0;
+      border-radius: 20px;
       padding: 22px 18px;
-      padding-bottom: calc(22px + env(safe-area-inset-bottom));
+      padding-bottom: 22px;
       width: 100%;
       max-width: 520px;
-      max-height: 90vh;
+      max-height: 85vh;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      box-shadow: 0 -20px 80px rgba(0, 0, 0, 0.8);
-      animation: slideUp 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 20px 80px rgba(0, 0, 0, 0.8);
+      animation: modalFadeIn 0.22s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     .modal.wide {
       max-width: 620px;
+    }
+
+    @keyframes modalFadeIn {
+      from {
+        transform: scale(0.95);
+        opacity: 0;
+      }
+
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
     }
 
     @keyframes slideUp {
@@ -1172,8 +1175,145 @@
       pointer-events: none;
     }
 
-    /* ===== RESPONSIVE ===== */
-    @media(max-width:640px) {
+    /* ===== RESPONSIVE - ZAMONAVIY SENIOR DARAJADA ===== */
+
+    /* Mobile First - Extra Small Devices (320px - 480px) */
+    @media(max-width:480px) {
+      .ov {
+        align-items: flex-end;
+        padding: 0;
+      }
+
+      .modal {
+        border-radius: 20px 20px 0 0;
+        padding: 18px 12px;
+        padding-bottom: calc(24px + env(safe-area-inset-bottom));
+        max-height: 90vh;
+        animation: slideUpMobile 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      @keyframes slideUpMobile {
+        from {
+          transform: translateY(100%);
+        }
+
+        to {
+          transform: translateY(0);
+        }
+      }
+
+      .sg {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .main {
+        padding: 10px 8px;
+        padding-bottom: calc(85px + env(safe-area-inset-bottom));
+      }
+
+      .sh {
+        padding: 14px 12px 8px;
+      }
+
+      .snum {
+        font-size: 52px;
+        min-width: 48px;
+      }
+
+      .sname {
+        font-size: 12px;
+      }
+
+      .sbody {
+        padding: 8px 12px 12px;
+      }
+
+      .stimer {
+        font-size: 42px;
+        letter-spacing: 2px;
+      }
+
+      .ssum {
+        font-size: 26px;
+        letter-spacing: 1.5px;
+      }
+
+      .sfoot {
+        padding: 6px;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .sfoot .btn {
+        min-height: 42px;
+        font-size: 11px;
+        padding: 0 10px;
+      }
+
+      .modal {
+        border-radius: 20px 20px 0 0;
+        padding: 18px 12px;
+        padding-bottom: calc(24px + env(safe-area-inset-bottom));
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+
+      .btn-lg {
+        min-height: 50px;
+        font-size: 14px;
+      }
+
+      .nav-btn {
+        padding: 0 10px;
+        font-size: 10px;
+        height: 42px;
+      }
+
+      .topbar {
+        height: 54px;
+        padding: 0 10px;
+        flex-wrap: nowrap;
+      }
+
+      .logo-main {
+        font-size: 18px;
+      }
+
+      #ttime {
+        font-size: 17px;
+      }
+
+      .card {
+        padding: 14px;
+      }
+
+      table {
+        font-size: 12px;
+      }
+
+      input,
+      select,
+      textarea {
+        font-size: 14px;
+        padding: 10px 12px;
+      }
+    }
+
+    /* Small Devices - Phones (481px - 640px) */
+    @media(min-width:481px) and (max-width:640px) {
+      .ov {
+        align-items: flex-end;
+        padding: 0;
+      }
+
+      .modal {
+        border-radius: 22px 22px 0 0;
+        padding: 20px 14px;
+        padding-bottom: calc(26px + env(safe-area-inset-bottom));
+        animation: slideUpMobile 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
       .sg {
         grid-template-columns: 1fr;
         gap: 14px;
@@ -1189,12 +1329,12 @@
       }
 
       .sh {
-        padding: 18px 16px 10px;
+        padding: 16px 14px 10px;
       }
 
       .snum {
-        font-size: 60px;
-        min-width: 52px;
+        font-size: 56px;
+        min-width: 50px;
       }
 
       .sname {
@@ -1202,21 +1342,21 @@
       }
 
       .sbody {
-        padding: 10px 16px 14px;
+        padding: 10px 14px 14px;
       }
 
       .stimer {
-        font-size: 48px;
-        letter-spacing: 3px;
+        font-size: 46px;
+        letter-spacing: 2.5px;
       }
 
       .ssum {
-        font-size: 30px;
+        font-size: 28px;
         letter-spacing: 2px;
       }
 
       .sfoot {
-        padding: 8px 8px;
+        padding: 7px;
         gap: 7px;
       }
 
@@ -1227,44 +1367,81 @@
 
       .modal {
         border-radius: 22px 22px 0 0;
-        padding: 22px 16px;
-        padding-bottom: calc(28px + env(safe-area-inset-bottom));
+        padding: 20px 14px;
+        padding-bottom: calc(26px + env(safe-area-inset-bottom));
       }
 
       .btn-lg {
-        min-height: 54px;
+        min-height: 52px;
         font-size: 15px;
       }
 
       .nav-btn {
-        padding: 0 13px;
+        padding: 0 12px;
         font-size: 11px;
         height: 44px;
       }
 
       .topbar {
         height: 56px;
-        padding: 0 14px;
+        padding: 0 12px;
       }
 
       .logo-main {
-        font-size: 20px;
+        font-size: 19px;
       }
 
       #ttime {
-        font-size: 19px;
+        font-size: 18px;
       }
     }
 
-    @media(min-width:641px) and (max-width:1024px) {
+    /* Medium Devices - Tablets Portrait (641px - 768px) */
+    @media(min-width:641px) and (max-width:768px) {
       .sg {
         grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+      }
+
+      .main {
+        padding: 16px 14px;
+        padding-bottom: calc(95px + env(safe-area-inset-bottom));
+      }
+
+      .modal {
+        max-width: 600px;
+        margin: 0 auto;
+        border-radius: 24px 24px 0 0;
+      }
+
+      .topbar {
+        height: 60px;
+        padding: 0 16px;
+      }
+
+      .nav-btn {
+        padding: 0 16px;
+        font-size: 12px;
+        height: 46px;
       }
     }
 
-    @media(min-width:1025px) {
+    /* Medium-Large Devices - Tablets Landscape (769px - 1024px) */
+    @media(min-width:769px) and (max-width:1024px) {
       .sg {
         grid-template-columns: repeat(2, 1fr);
+        gap: 18px;
+      }
+
+      .main {
+        padding: 18px 16px;
+        padding-bottom: 100px;
+      }
+
+      .modal {
+        max-width: 700px;
+        margin: 0 auto;
+        border-radius: 24px;
       }
 
       .ov {
@@ -1272,8 +1449,15 @@
         padding: 20px;
       }
 
-      .modal {
-        border-radius: 20px;
+      .topbar {
+        height: 64px;
+        padding: 0 20px;
+      }
+
+      .nav-btn {
+        padding: 0 18px;
+        font-size: 13px;
+        height: 48px;
       }
 
       @keyframes slideUp {
@@ -1289,12 +1473,177 @@
       }
     }
 
-    @media(min-width:1300px) {
+    /* Large Devices - Laptops (1025px - 1280px) */
+    @media(min-width:1025px) and (max-width:1280px) {
+      .sg {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+      }
+
+      .main {
+        padding: 20px;
+        padding-bottom: 100px;
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      .ov {
+        align-items: center;
+        padding: 20px;
+      }
+
+      .modal {
+        border-radius: 20px;
+        max-width: 800px;
+        margin: 0 auto;
+      }
+
+      .topbar {
+        height: 68px;
+        padding: 0 24px;
+      }
+
+      .nav-btn {
+        padding: 0 20px;
+        font-size: 13px;
+        height: 50px;
+      }
+
+      @keyframes slideUp {
+        from {
+          transform: translateY(16px);
+          opacity: 0
+        }
+
+        to {
+          transform: translateY(0);
+          opacity: 1
+        }
+      }
+    }
+
+    /* Extra Large Devices - Desktops (1281px - 1536px) */
+    @media(min-width:1281px) and (max-width:1536px) {
       .sg {
         grid-template-columns: repeat(3, 1fr);
+        gap: 22px;
+      }
+
+      .main {
+        padding: 24px;
+        padding-bottom: 100px;
+        max-width: 1400px;
+        margin: 0 auto;
+      }
+
+      .modal {
+        max-width: 900px;
+        margin: 0 auto;
+      }
+
+      .topbar {
+        padding: 0 32px;
+      }
+    }
+
+    /* 2XL Devices - Large Desktops (1537px+) */
+    @media(min-width:1537px) {
+      .sg {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 24px;
+      }
+
+      .main {
+        padding: 28px;
+        padding-bottom: 100px;
+        max-width: 1600px;
+        margin: 0 auto;
+      }
+
+      .modal {
+        max-width: 1000px;
+        margin: 0 auto;
+      }
+
+      .topbar {
+        padding: 0 40px;
+        max-width: 1600px;
+        margin: 0 auto;
+      }
+    }
+
+    /* Touch Device Optimizations */
+    @media (hover: none) and (pointer: coarse) {
+
+      .btn,
+      .nav-btn,
+      button {
+        min-height: 44px;
+        /* Apple's recommended touch target */
+      }
+
+      .sfoot .btn {
+        min-height: 48px;
+      }
+
+      input,
+      select,
+      textarea {
+        font-size: 16px;
+        /* Prevent zoom on iOS */
+      }
+    }
+
+    /* Landscape Orientation - Phones */
+    @media(max-height: 500px) and (orientation: landscape) {
+      .main {
+        padding-bottom: 70px;
+      }
+
+      .topbar {
+        height: 50px;
+      }
+
+      .modal {
+        max-height: 85vh;
+        overflow-y: auto;
+      }
+
+      .nav-btn {
+        height: 40px;
+        font-size: 11px;
+      }
+    }
+
+    /* High DPI Displays */
+    @media (-webkit-min-device-pixel-ratio: 2),
+    (min-resolution: 192dpi) {
+
+      .stimer,
+      .ssum,
+      .snum {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+    }
+
+    /* Reduced Motion Preference */
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* Dark Mode Support (already dark, but for future) */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
       }
     }
   </style>
+  <script src="/socket.io/socket.io.js"></script>
 </head>
 
 <body>
@@ -1386,16 +1735,6 @@
         style="display:none;align-items:center;justify-content:center;gap:8px;text-align:center;color:#f87171;font-size:13px;font-weight:700;margin-top:16px;letter-spacing:1px;">
         ✕ PAROL NOTO'G'RI
       </div>
-
-      <div style="margin-top:24px;padding-top:20px;border-top:1px solid rgba(201,168,76,0.1);text-align:center;">
-        <div
-          style="font-size:10px;color:rgba(200,210,230,0.25);margin-bottom:10px;letter-spacing:2px;text-transform:uppercase;font-weight:700;">
-          Parollar</div>
-        <div style="font-size:11px;color:rgba(200,210,230,0.4);line-height:1.8;">
-          👑 Admin: <span style="color:var(--acc);font-weight:700;">3039</span><br>
-          👷 Ishchi: <span style="color:#60a5fa;font-weight:700;">1234</span>
-        </div>
-      </div>
     </div>
   </div>
 
@@ -1412,6 +1751,9 @@
       <div id="roleBadge"
         style="display:none;padding:4px 10px;border-radius:6px;font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;">
       </div>
+      <button class="rejim-btn" onclick="yangilash()" title="Ma'lumotlarni yangilash">
+        🔄 Yangilash
+      </button>
       <button class="rejim-btn" id="rejimBtn" onclick="rejimAlmashtir()">
         <span id="rejimIkon">🌙</span><span id="rejimNom">Kecha</span>
       </button>
@@ -1782,11 +2124,12 @@
     // ===== DB =====
     const K1 = 'bp_v7', K2 = 'bp_v7b';
     // API URL - production yoki local
-    const API_URL = window.location.hostname === 'localhost' 
-      ? 'http://localhost:3000/api/data' 
+    const API_URL = window.location.hostname === 'localhost'
+      ? 'http://localhost:3000/api/data'
       : window.location.origin + '/api/data';
     let db = { stollar: [], mahsulotlar: [], sessiyalar: [], qarzlar: [], soz: { adminParol: '3039', ishchiParol: '1234' } };
     let useMongoDB = false; // MongoDB ishlatish (true) yoki LocalStorage (false)
+    let socket = null; // Socket.IO instance
 
     // MongoDB'dan ma'lumot olish
     async function dbLoadFromMongo() {
@@ -1819,10 +2162,13 @@
         const response = await fetch(API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(db)
+          body: JSON.stringify({
+            ...db,
+            skipBroadcast: true // Auto-save uchun broadcast qilmaslik
+          })
         });
         if (response.ok) {
-          console.log('✅ MongoDB\'ga saqlandi');
+          console.log('✅ MongoDB\'ga saqlandi (auto-save)');
         }
       } catch (err) {
         console.warn('⚠️ MongoDB\'ga saqlanmadi:', err.message);
@@ -1851,7 +2197,29 @@
       }
     }
 
+    // MongoDB'ga saqlash
+    async function dbSaveToMongo() {
+      if (!useMongoDB) return;
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ...db,
+            socketId: socket ? socket.id : null
+          })
+        });
+        if (response.ok) {
+          console.log('✅ MongoDB\'ga saqlandi');
+        }
+      } catch (err) {
+        console.warn('⚠️ MongoDB\'ga saqlanmadi:', err.message);
+      }
+    }
+
+    // Auto-save - har 30 soniyada
     setInterval(dbSave, 30000);
+
     window.addEventListener('beforeunload', dbSave);
     window.addEventListener('pagehide', dbSave);
     window.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') dbSave(); });
@@ -2811,8 +3179,42 @@
 
     // ===== INIT =====
     async function init() {
-      // UserRole ni localStorage dan yuklash
-      userRole = localStorage.getItem('bp_userRole') || '';
+      // Har safar parol so'rash uchun userRole ni tozalash
+      userRole = '';
+      localStorage.removeItem('bp_userRole');
+
+      // Socket.IO ulanish
+      if (!socket) {
+        socket = io();
+
+        // Realtime yangilanish - oddiy yangilash
+        socket.on('dataUpdated', (newData) => {
+          console.log('🔄 Realtime yangilanish');
+
+          // To'g'ridan-to'g'ri yangi ma'lumotlarni qabul qilish
+          db.stollar = newData.stollar || [];
+          db.mahsulotlar = newData.mahsulotlar || [];
+          db.sessiyalar = newData.sessiyalar || [];
+          db.qarzlar = newData.qarzlar || [];
+          db.soz = newData.soz || { adminParol: '3039', ishchiParol: '1234' };
+
+          // LocalStorage va backup'ga saqlash
+          const str = JSON.stringify(db);
+          window._bp_backup = db;
+          try { localStorage.setItem('bp_v7', str); } catch (e) { }
+          try { localStorage.setItem('bp_v7b', str); } catch (e) { }
+          try { sessionStorage.setItem('bp_v7', str); } catch (e) { }
+
+          // Ekranni yangilash
+          renderStollar();
+          renderMah();
+          renderQarz();
+          renderTopStats();
+        });
+
+        socket.on('connect', () => console.log('✅ Socket ulandi'));
+        socket.on('disconnect', () => console.log('❌ Socket uzildi'));
+      }
 
       // MongoDB'dan yuklashga harakat qilish
       const mongoLoaded = await dbLoadFromMongo();
@@ -2855,14 +3257,8 @@
       if (!db.qarzlar) db.qarzlar = [];
       dbSave();
 
-      // Agar userRole mavjud bo'lsa, login screenni yashirish va initApp ni chaqirish
-      if (userRole) {
-        const ls = document.getElementById('loginScreen');
-        if (ls) { ls.style.display = 'none'; ls.style.pointerEvents = 'none'; }
-        initApp();
-      } else {
-        renderStollar();
-      }
+      // Har doim login ekranini ko'rsatish
+      renderStollar();
     }
 
     // Role asosida sahifalarni ko'rsatish/yashirish
@@ -2904,6 +3300,42 @@
       }
       renderStollar();
       renderMah();
+    }
+
+    // Yangilash funksiyasi - MongoDB'dan ma'lumotlarni qayta yuklash
+    async function yangilash() {
+      if (!useMongoDB) {
+        toast('MongoDB ulanmagan', 'red');
+        return;
+      }
+
+      try {
+        const response = await fetch(API_URL);
+        if (response.ok) {
+          const data = await response.json();
+          if (data && data.stollar) {
+            // To'g'ridan-to'g'ri yangi ma'lumotlarni qabul qilish
+            db.stollar = data.stollar || [];
+            db.mahsulotlar = data.mahsulotlar || [];
+            db.sessiyalar = data.sessiyalar || [];
+            db.qarzlar = data.qarzlar || [];
+            db.soz = data.soz || { adminParol: '3039', ishchiParol: '1234' };
+
+            // LocalStorage'ga saqlash
+            dbSave();
+
+            // Ekranni yangilash
+            renderStollar();
+            renderMah();
+            renderQarz();
+            renderTopStats();
+
+            toast('✅ Ma\'lumotlar yangilandi', 'green');
+          }
+        }
+      } catch (err) {
+        toast('❌ Yangilanmadi: ' + err.message, 'red');
+      }
     }
 
     // Chiqish funksiyasi
